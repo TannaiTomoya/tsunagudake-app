@@ -1,55 +1,4 @@
-/* 「起動する升目」：帳簿の升目が起動して、光り、ずれ、重なる。
-   色は theme.css の変数だけを使う。主役は、案内役マスと見出しのグリッチの2つ。
-   発光は、主の操作と今いる所だけ。動きは決めた場所だけで、reduced-motion では止める。 */
-
-/* ---- 地：淡い灰色に、文字を邪魔しないうすい升目 ---- */
-body {
-  background-color: var(--canvas);
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--line) 18%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--line) 18%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-attachment: fixed;
-}
-.rail { background-color: color-mix(in srgb, var(--rail) 92%, transparent); }
-.topbar { background-color: color-mix(in srgb, var(--canvas) 86%, transparent); }
-
-/* ---- 形：四隅のかぎ括弧（枠の角だけを光らせる） ---- */
-.hero,
-.page .decision-pane,
-.ledger-strip,
-.guide-bubble {
-  --corner: var(--action);
-  border-color: var(--line);
-  background-image:
-    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner)),
-    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner)),
-    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner)),
-    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner));
-  background-repeat: no-repeat;
-  background-size: 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px, 16px 2px, 2px 16px;
-  background-position:
-    left top, left top, right top, right top,
-    left bottom, left bottom, right bottom, right bottom;
-}
-.page .decision-pane { --corner: var(--volt); }
-.guide-bubble { --corner: var(--misreg-m); border-inline-start: 1px solid var(--line); }
-
-/* ---- トップ：白い面に置く（#95。説明文と試算額の後ろに、面や線を重ねない） ---- */
-.hero {
-  position: relative;
-  background-color: var(--surface);
-}
-.hero .audience { letter-spacing: 0.04em; }
-
-/* ---- 見出し：最初の描画から単色・一重で出す（#95） ---- */
-.hero h1 {
-  position: relative;
-  font-size: clamp(2.5rem, 10.5vw, 5rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-}
-
+/* 色は theme.css の変数を使用。動きは確認印と案内役に絞る。 */
 @keyframes kidou-stamp {
   0% { transform: scale(1.5); opacity: 0; }
   60% { transform: scale(.94); opacity: 1; }
@@ -72,7 +21,7 @@ body {
   color: var(--on-action);
   font-weight: 800;
   letter-spacing: 0.02em;
-  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--action) 30%, transparent));
+
 }
 .action:not(.quiet):hover,
 .page [role="button"]:not(.secondary):not([aria-disabled="true"]):hover,
@@ -81,37 +30,25 @@ body {
   background:
     linear-gradient(135deg, transparent 9px, var(--action-hover) 9.5px) left / 51% 100% no-repeat,
     linear-gradient(-45deg, transparent 9px, var(--action-hover) 9.5px) right / 51% 100% no-repeat;
-  filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--action) 40%, transparent));
+
 }
 .action.quiet,
-.page .secondary.outline,
-.account-link {
+.page .secondary.outline {
   border-color: var(--line);
   background-color: color-mix(in srgb, var(--surface) 80%, transparent);
 }
 .action.quiet:hover,
-.page .secondary.outline:hover,
-.account-link:hover { border-color: var(--action); color: var(--action); }
-
-/* ---- 今いる所：光る ---- */
-.rail nav a[aria-current="page"] {
-  color: var(--action);
-  text-decoration: underline 2px;
-  text-underline-offset: 0.3em;
-  border-color: var(--action);
-}
-.brand-mark { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--action) 30%, transparent)); }
+.page .secondary.outline:hover { border-color: var(--action); color: var(--action); }
 
 /* ---- 表：見出しの行にだけ色を置く ---- */
 .page table thead th {
-  background-color: color-mix(in srgb, var(--volt) 14%, var(--surface));
+  background-color: var(--raised);
   color: var(--text);
   letter-spacing: 0.03em;
 }
-.ledger-cell .cell-value.is-numeric,
 .page td[data-numeric],
 .page th[data-numeric] { font-variant-numeric: tabular-nums; }
-.step-num { border-color: var(--volt); }
+.step-num { border-color: var(--border); }
 
 /* ---- 入力：選んでいる欄だけ光る ---- */
 .page :is(input, textarea, select):focus-visible,
@@ -140,7 +77,7 @@ body {
 
 .work-steps, .role-outcomes { display: grid; gap: .4rem; padding: 0; margin: 0 0 1.25rem; }
 .work-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; }
-.work-steps li, .role-outcomes > div { border: 1px solid var(--line); padding: .45rem; background: var(--surface); }
+.work-steps li, .role-outcomes > div { border: 1px solid var(--border); padding: .45rem; background: var(--surface); }
 .work-steps li { list-style: none; margin: 0; text-align: center; }
 .work-steps small, .next-step { display: block; color: var(--muted); }
 .work-steps li[aria-current="step"] { border-color: var(--action); color: var(--action); font-weight: bold; }
@@ -194,7 +131,7 @@ body {
 @media print {
   body:has(> .print-copy) > :not(.print-copy) { display: none; }
   body > .print-copy { display: block; margin: 0; box-shadow: none; }
-  .print-button, .guide-dock, .topbar, .demo-notice, .rail, .legal-links { display: none; }
+  .print-button, .guide-dock, .mast, .demo-notice, .jump, .legal-links { display: none; }
 }
 
 .match-intake { padding: 1rem 1.25rem; border-inline-start: 3px solid var(--line); background: var(--surface); }

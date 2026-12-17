@@ -2,6 +2,7 @@
 <footer class="guide-dock" data-mood="{{ 'worried' if has_error else guide_mood | default('idle') }}">
   <details class="masu-guide">
     <summary id="masu-guide-trigger" aria-label="案内役のマス。この画面の説明を聞く" aria-describedby="masu-guide-move">
+      <span class="guide-label">マスに聞く</span>
       {% include "guide/masu.svg" %}
       <span class="masu-letter" aria-hidden="true" hidden><svg viewBox="0 0 24 18" focusable="false"><rect x="1" y="1" width="22" height="16"/><path d="M1 1 L12 10 L23 1" fill="none"/></svg></span>
     </summary>
@@ -25,7 +26,7 @@
         <button type="button" class="guide-home secondary outline" hidden>元の場所に戻す</button>
         <button type="button" class="guide-close secondary outline">閉じる</button>
       </div>
-      {% if signed_in %}<p><a href="{{ url_for('auth.today_tasks') }}">今日やること</a></p>{% endif %}
+      {% if messaging %}<p><a href="{{ url_for('auth.today_tasks') }}">今日やること</a></p>{% endif %}
       <details class="guide-ask">
         <summary>質問する</summary>
         {% set ask_screen = guide_endpoint | default(request.endpoint) %}

@@ -237,6 +237,8 @@ def invite_account() -> ResponseReturnValue:
     # 担当する市町村は、都道府県 → 市町村の順に選ぶ。demo は架空の町だけ。
     groups = prefectures(demo=demo)
     prefecture = chosen_prefecture(groups, request.args.get("prefecture"))
+    if request.method == "GET" and request.args.get("prefecture") and prefecture:
+        form.role.data = Role.MUNICIPALITY.value
     form.municipality.choices = [
         SelectChoice("0", "選択してください"),
         *(

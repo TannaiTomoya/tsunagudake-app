@@ -1,0 +1,24 @@
+{% from "icons.html" import icon %}
+{% macro metric(glyph, label, value, unit, target) %}
+<a href="{{ target }}" aria-label="{{ label }} {{ value }}{{ unit }}">{{ icon(glyph) }}<span>{{ label }}</span><strong>{{ value }}<small>{{ unit }}</small></strong>{{ icon('chevron-right') }}</a>
+{% endmacro %}
+
+{% macro filters(placeholder, options, roles=none) %}
+<div class="filters" hidden>
+  <label class="lookup">{{ icon('search') }}<input type="search" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" autocomplete="off"></label>
+  {% if roles %}<select aria-label="立場で絞り込む" data-field="role">
+    <option value="">すべての立場</option>
+    {% for value, label in roles.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+  </select>{% endif %}
+  <select aria-label="状態で絞り込む" data-field="status">
+    <option value="">すべての状態</option>
+    {% for value, label in options.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+  </select>
+  <button type="button" class="secondary outline">解除</button>
+  <output aria-live="polite"></output>
+</div>
+{% endmacro %}
+
+{% macro shortcut(href, name, label) %}
+<a href="{{ href }}">{{ icon(name) }}{{ label }}{{ icon('chevron-right') }}</a>
+{% endmacro %}

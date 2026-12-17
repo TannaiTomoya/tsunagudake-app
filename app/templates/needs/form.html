@@ -5,23 +5,28 @@
 <p><a href="{{ url_for('auth.office_home', office_id=office.id) }}">事務所のホーム</a></p>
 <h1>{{ "困りごとを直す" if need_id else "困りごとを書く" }}</h1>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-<form method="post">
+<form class="request-form sheet" method="post">
   {{ form.hidden_tag() }}
   {% if original %}
     <p role="status">AIの案を入力欄に入れました。内容を確かめて直してから保存してください。</p>
     <details><summary>元の相談メモを見る</summary><p>{{ original }}</p></details>
   {% endif %}
+  <h2>1　相談したいこと</h2>
   {{ form.body.label }}
   <small id="body-note">顧問先の名前と金額は書かないでください。</small>
-  {{ form.body(placeholder="例：毎月、紙の帳簿を取りに行っています。写真で受け取れるようにしたいです。", maxlength=1000, required=true, **{"aria-describedby": "body-note"}) }}
+  {{ form.body(placeholder="例：毎月、紙の帳簿を取りに行っています。写真で受け取れるようにしたいです。", rows=4, maxlength=1000, required=true, **{"aria-describedby": "body-note"}) }}
   {% for message in form.body.errors %}<p role="alert">{{ message }}</p>{% endfor %}
-  {{ form.monthly_hours.label }} {{ form.monthly_hours(min=1, max=400, required=true, **({"aria-invalid": "true", "aria-describedby": "hours-error"} if form.monthly_hours.errors else {})) }}
+  <h2>2　今の作業時間と希望日</h2>
+  <p id="hours-tip">例　1回2時間の作業が月に4回なら、8時間と入力します。おおよその時間で構いません。</p>
+  {{ form.monthly_hours.label }} {{ form.monthly_hours(min=1, max=400, inputmode="numeric", required=true, **({"aria-invalid": "true", "aria-describedby": "hours-error"} if form.monthly_hours.errors else {"aria-describedby": "hours-tip"})) }}
   {% if form.monthly_hours.errors %}<p role="alert" id="hours-error">月にかかる時間を1〜400の整数で入力してください。</p>{% endif %}
-  <fieldset>
+  <fieldset class="days">
     <legend>{{ form.weekdays.label.text }}</legend>
+    <div>
     {% for day in form.weekdays %}
     <label><input type="checkbox" name="{{ form.weekdays.name }}" value="{{ day.data }}"{% if day.checked %} checked{% endif %}>{{ day.label.text }}</label>
     {% endfor %}
+    </div>
     {% if form.weekdays.errors %}<p role="alert">来てほしい曜日を選んでください。</p>{% endif %}
   </fieldset>
   {% if need_id %}
@@ -29,6 +34,7 @@
     {{ form.manual_kind() }}
   {% endif %}
   {% if form.manual_kind.errors %}<p role="alert">一覧から型を選んでください。</p>{% endif %}
+  <p><small>保存後に内容を確認できます。この時点ではまだ公開されません。</small></p>
   <button type="submit">下書きを保存して翻訳する</button>
   {% if not need_id %}
   <section class="brief-assistant" aria-labelledby="brief-title">

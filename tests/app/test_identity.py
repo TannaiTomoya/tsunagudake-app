@@ -1396,3 +1396,50 @@ def test_estimate_for_revised_scope_on_one_hour_need(
             and offer.estimate_hours == int(hours)
             and offer.estimate_total == total
         )
+
+
+@pytest.mark.parametrize(
+    ("role", "path", "href", "absent"),
+    [
+        (Role.OFFICE, "/o/1/", "/o/1/needs/new", "/admin/"),
+        (Role.TSUNAGITE, "/t/", "/t/profile", "/o/1/"),
+        (Role.ADMIN, "/admin/", "/admin/invitations/new", "/o/1/needs/new"),
+    ],
+)
+def test_t21_menu_follows_authenticated_membership(
+    identity_app: Flask, role: Role, path: str, href: str, absent: str
+) -> None:
+    client = identity_app.test_client()
+    assert sign_in(client, f"{role}@example.org") == 302
+    page = client.get(f"{path}?role=admin&office_id=2").get_data(as_text=True)
+    menu = page.split('<nav aria-label="担当の仕事">')[1].split("</nav>")[0]
+    assert f'href="{path}"' in menu and f'href="{href}"' in menu
+    assert absent not in menu and "/o/2/" not in menu
+    assert ("メッセージ" in menu) == (role != Role.ADMIN)
+    assert ("fuse.basic.min.js" in page) == (role in {Role.ADMIN, Role.OFFICE})
+
+
+def test_t21_admin_view_keeps_admin_menu_and_readonly_office(
+    identity_app: Flask,
+) -> None:
+    client = identity_app.test_client()
+    assert sign_in(client, "admin@example.org") == 302
+    view = client.get("/o/1/").get_data(as_text=True)
+    assert "運営による閲覧" in view and 'href="/admin/"' in view
+    assert "/o/1/needs/new" not in view
+    admin = client.get("/admin/").get_data(as_text=True)
+    assert 'data-field="role"' in admin
+    assert 'class="suspend"' in admin and "利用を停止しますか？" in admin
+    invite = client.get("/admin/invitations/new")
+    assert invite.status_code == 200
+    assert 'data-for-role="office"' in invite.get_data(as_text=True)
+
+
+def test_t23_dashboard_links_to_visit_for_current_partner(identity_app: Flask) -> None:
+    office, talent, _, path = _agree(identity_app)
+    html = talent.get("/t/").get_data(as_text=True)
+    assert 'href="' + path + '"' in html
+    assert "訪問を記録する" in html
+    listing = office.get("/o/1/").get_data(as_text=True)
+    assert 'data-status="engaged"' in listing and 'data-search href="' in listing
+    assert "訪問を記録する" not in listing

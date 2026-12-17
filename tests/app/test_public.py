@@ -149,3 +149,21 @@ def test_money_flow_shows_who_pays_whom(
     assert ("32,000円" in figure) is example
     if path == "/how":
         assert "理由ごとに何点かを表示します" in html
+
+
+def test_t31_public_menu_works_without_scripts_and_assets_are_local(
+    client: FlaskClient,
+) -> None:
+    html = client.get("/").get_data(as_text=True)
+    menu = html.split('<details class="menu-source">')[1].split("</details>")[0]
+    assert "<summary" in menu and "メニュー" in menu and 'href="/how#fees"' in menu
+    assert "担当の仕事" not in menu and "デモで入る" not in menu
+    for path in (
+        "vendor/lucide/icons.svg",
+        "vendor/fuse/fuse.basic.min.js",
+        "office-support.webp",
+        "js/workspace.js",
+        "css/workspace.css",
+    ):
+        assert client.get(f"/static/{path}").status_code == 200
+    assert "fuse.basic.min.js" not in html

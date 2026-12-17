@@ -7,3 +7,15 @@
 - License: PICO-LICENSE.md
 
 Served locally; no runtime CDN request is needed.
+
+## fuse.js 7.1.0
+
+- Source: https://registry.npmjs.org/fuse.js/-/fuse.js-7.1.0.tgz
+- npm integrity: `sha512-trLf4SzuuUxfusZADLINj+dE8clK1frKdmqiJNb1Es75fmI5oY6X2mxLVUciLLjxqw/xr72Dhy+lER6dGd02FQ==`
+- License: fuse/LICENSE
+
+## lucide-static 0.468.0
+
+- Source: https://registry.npmjs.org/lucide-static/-/lucide-static-0.468.0.tgz
+- npm integrity: `sha512-JvpWui2umxRyEVMoETfMzb+qKqibV/sdoqJbKmW1JLdkuhXluJKoO6NqCbvCK/vAbUuH5bTEFD4T6uECsrNcnA==`
+- License: lucide/LICENSE

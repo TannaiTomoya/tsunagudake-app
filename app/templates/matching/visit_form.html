@@ -5,11 +5,15 @@
 <p><a href="{{ url_for('matching.talent_engagement', engagement_id=engagement.id) }}">伴走に戻る</a></p>
 <h1>{{ "訪問を修正する" if visit_id else "訪問を記録する" }}</h1>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-<form method="post">
+<form method="post" class="sheet request-form">
   {{ form.hidden_tag() }}
-  {{ form.day.label }} {{ form.day(required=true) }}
-  {{ form.minutes.label }} {{ form.minutes(min=15, max=600, required=true) }}
+  <h2>1　訪問の内容</h2>
+  <div class="visit-when">
+    <div>{{ form.day.label }} {{ form.day(required=true) }}</div>
+    <div>{{ form.minutes.label }} {{ form.minutes(min=15, max=600, required=true, inputmode="numeric") }}</div>
+  </div>
   {{ form.category.label }} {{ form.category() }}
+  <h2>2　事務所への共有と次回の予定</h2>
   {{ form.learned_term.label }} {{ form.learned_term(maxlength=100, **{"aria-describedby": "visit-note"}) }}
   {{ form.note.label }}
   <small id="visit-note">顧問先の名前と金額は書かないでください。</small>
