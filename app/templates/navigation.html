@@ -42,7 +42,7 @@
           {{ link(url_for('public.how', _anchor='translation'), 'file-text', '困りごとの翻訳') }}
           {{ link(url_for('public.how', _anchor='matching'), 'users', '候補の選び方') }}
           {{ link(url_for('public.how', _anchor='fees'), 'calculator', '料金の計算') }}
-          {% if not signed_in and config.APP_ENV != 'demo' %}{{ link(url_for('aix.start'),'circle-plus','利用の申し込み') }}{{ link(url_for('auth.login'), 'log-in', 'ログイン') }}{% endif %}
+          {% if not signed_in and config.APP_ENV != 'demo' %}{% if config.PUBLIC_SIGNUP %}{{ link(url_for('aix.start'),'circle-plus','利用の申し込み') }}{% endif %}{{ link(url_for('auth.login'), 'log-in', 'ログイン') }}{% endif %}
         </nav>
       </div>
     </details>

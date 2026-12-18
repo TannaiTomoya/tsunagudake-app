@@ -18,6 +18,8 @@ if [[ ! -f $backup_config || -L $backup_config || $(stat -c '%a' -- "$backup_con
     exit 1
 fi
 
+target=$(.venv/bin/python -m tools.backup_target "$backup_config")
+read -r db_host db_port db_name <<< "$target"
 backup_dir="${DEPLOY_BACKUP_DIR:-$HOME/.local/state/tsunagudake/backups}"
 mkdir -p -- "$backup_dir"
 exec 9>"$backup_dir/.deploy.lock"
@@ -42,10 +44,14 @@ if ! git merge-base --is-ancestor HEAD "$target_sha"; then
     exit 1
 fi
 
+if [[ $db_name != tsunagudake ]]; then
+    backup_dir="$backup_dir/$db_name"
+    mkdir -p -- "$backup_dir"
+fi
 pending_backup=$(mktemp "$backup_dir/.pre-deploy.XXXXXXXX")
 trap 'rm -f -- "$pending_backup"' EXIT
-mysqldump --defaults-extra-file="$backup_config" --single-transaction \
-    --no-tablespaces --set-gtid-purged=OFF --default-character-set=utf8mb4 tsunagudake | gzip > "$pending_backup"
+mysqldump --defaults-file="$backup_config" --protocol=TCP --host="$db_host" --port="$db_port" --single-transaction \
+    --no-tablespaces --set-gtid-purged=OFF --default-character-set=utf8mb4 "$db_name" | gzip > "$pending_backup"
 gzip -t -- "$pending_backup"
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 mv -- "$pending_backup" "$backup_dir/${stamp}-${pending_backup##*.}.sql.gz"

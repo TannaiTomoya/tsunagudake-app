@@ -119,7 +119,11 @@ def notify_office(
         notify_user(user, subject, body)
 
 
-def _deliver(mail: OutboxMail) -> None:
+def check_smtp() -> None:
+    _deliver(None)
+
+
+def _deliver(mail: OutboxMail | None) -> None:
     host = os.environ.get("SMTP_HOST")
     sender = os.environ.get("SMTP_FROM")
     username = os.environ.get("SMTP_USERNAME")
@@ -128,18 +132,23 @@ def _deliver(mail: OutboxMail) -> None:
         raise MailError("SMTP の送信設定を確認してください。")
     assert host and sender and username and password
     try:
-        message = EmailMessage()
-        message["From"] = sender
-        message["To"] = mail.recipient
-        message["Subject"] = mail.subject
-        message.set_content(mail_body(mail))
         port = int(os.environ.get("SMTP_PORT", "465"))
+        if not 1 <= port <= 65535:
+            raise ValueError
         with smtplib.SMTP_SSL(
             host, port, context=ssl.create_default_context(), timeout=10
         ) as relay:
             relay.login(username, password)
-            relay.send_message(message)
+            if mail is not None:
+                message = EmailMessage()
+                message["From"] = sender
+                message["To"] = mail.recipient
+                message["Subject"] = mail.subject
+                message.set_content(mail_body(mail))
+                relay.send_message(message)
     except OSError, ValueError, smtplib.SMTPException:
+        if mail is None:
+            raise MailError("SMTP への接続または認証に失敗しました。") from None
         raise MailError(
             "SMTP への送信に失敗しました。未送信の記録を保持します。"
         ) from None

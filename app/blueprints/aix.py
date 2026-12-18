@@ -64,11 +64,11 @@ def _error(exc: Exception) -> str:
 
 @bp.route("/start", methods=["GET", "POST"])
 def start() -> ResponseReturnValue:
+    if not current_app.config["PUBLIC_SIGNUP"]:
+        abort(404)
     error = None
     if request.method == "POST":
         try:
-            if current_app.config["APP_ENV"] == "demo":
-                raise aix.Invalid("実務環境への切り替え準備中です。")
             aix.apply(request.form)
             return redirect(url_for("aix.start", submitted="1"))
         except (AccountError, aix.Invalid) as exc:
@@ -89,7 +89,9 @@ def operations() -> ResponseReturnValue:
     error = None
     if request.method == "POST":
         try:
-            if request.form.get("action") in ("invite", "dismiss"):
+            if request.form.get("action") == "private_request":
+                aix.private_request(request.form, admin.id)
+            elif request.form.get("action") in ("invite", "dismiss"):
                 aix.provision(request.form, admin.id)
             else:
                 aix.finance(

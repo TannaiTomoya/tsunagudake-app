@@ -1,5 +1,6 @@
 import json
 import re
+from unittest.mock import patch
 from xml.etree import ElementTree
 
 import pytest
@@ -23,6 +24,7 @@ from app.models import (
     MemberRole,
     Office,
     OfficeMember,
+    OutboxMail,
     Partnership,
     Role,
     User,
@@ -368,3 +370,97 @@ def test_t72_staff_and_operator_cannot_grant_consent(pilot: Flask) -> None:
         )
         == 302
     )
+
+
+def test_t78_private_intake(pilot: Flask) -> None:
+    pilot.config.update(
+        PUBLIC_SIGNUP=False,
+        OPERATOR_NAME="<運営>",
+        PUBLIC_CONTACT="contact@example.org",
+    )
+    guest = pilot.test_client()
+    assert "現在は招待制" in guest.get("/").text
+    assert 'href="/login' in guest.get("/").text
+    for path in (
+        "/",
+        "/services/accounting",
+        "/services/business",
+        "/services/engineers",
+    ):
+        assert 'href="/start' not in guest.get(path).text
+    for path in ("/terms", "/privacy"):
+        page = guest.get(path).text
+        assert "&lt;運営&gt;" in page and "contact@example.org" in page
+    assert guest.get("/start").status_code == 404
+    assert (
+        guest.post("/start", data={"csrf_token": token(guest, "/login")}).status_code
+        == 404
+    )
+    fields = dict(kind="business", email="pilot@example.org", consent="yes")
+    office = login(pilot, "office")
+    assert (
+        office.post(
+            ADMIN,
+            data=dict(
+                action="private_request", csrf_token=token(office, RECEIVER), **fields
+            ),
+        ).status_code
+        == 403
+    )
+    admin = login(pilot, "admin")
+    assert "個別受付のみ" in admin.get(ADMIN).text
+    assert (
+        admin.post(ADMIN, data=dict(action="private_request", **fields)).status_code
+        == 400
+    )
+    for invalid in (
+        dict(consent=""),
+        dict(kind="admin"),
+        dict(email="admin@example.org"),
+    ):
+        assert submit(admin, ADMIN, "private_request", **(fields | invalid)) == 422
+    assert submit(admin, ADMIN, "private_request", **fields) == 302
+    assert submit(admin, ADMIN, "private_request", **fields) == 422
+    with pilot.app_context():
+        lead = str(db.session.scalars(select(AccessRequest.id)).one())
+        assert db.session.scalar(select(Invitation)) is None
+        assert db.session.scalar(select(OutboxMail)) is None
+    assert submit(admin, ADMIN, "invite", lead=lead) == 422
+    assert (
+        submit(
+            admin,
+            ADMIN,
+            "invite",
+            lead=lead,
+            verified="yes",
+            code="00001",
+            name="企業",
+            hourly="4000",
+        )
+        == 302
+    )
+    assert submit(admin, ADMIN, "private_request", **fields) == 422
+    with pilot.app_context():
+        assert db.session.scalars(select(Invitation)).one().email == fields["email"]
+        assert db.session.scalars(select(OutboxMail)).one().recipient == fields["email"]
+
+
+def test_t77_smtp_auth_without_sending(
+    pilot: Flask, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for key in ("SMTP_HOST", "SMTP_USERNAME", "SMTP_FROM", "SMTP_PASSWORD"):
+        monkeypatch.setenv(key, "hidden-test")
+    monkeypatch.setenv("SMTP_PORT", "465")
+    runner = pilot.test_cli_runner()
+    with patch("app.services.mail.smtplib.SMTP_SSL") as smtp:
+        assert runner.invoke(args=["check-smtp"]).exit_code == 1
+        smtp.assert_not_called()
+        pilot.config["APP_ENV"] = "production"
+        result = runner.invoke(args=["check-smtp"])
+        assert result.exit_code == 0 and "hidden-test" not in result.output
+        relay = smtp.return_value.__enter__.return_value
+        relay.login.assert_called_once_with("hidden-test", "hidden-test")
+        relay.login.side_effect = OSError("hidden-test")
+        failed = runner.invoke(args=["check-smtp"])
+        assert failed.exit_code == 1 and "hidden-test" not in failed.output
+        relay.send_message.assert_not_called()

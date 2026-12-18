@@ -105,6 +105,8 @@ def load_config(environ: Mapping[str, str]) -> dict[str, Any]:
         database = environ.get("DATABASE_URL") or "sqlite:///tsunagudake.sqlite"
     return {
         "APP_ENV": mode,
+        "OPERATOR_NAME": environ.get("OPERATOR_NAME", "").strip(),
+        "PUBLIC_SIGNUP": boolean(environ, "PUBLIC_SIGNUP", local),
         "PUBLIC_CONTACT": environ.get("PUBLIC_CONTACT", "").strip(),
         "LICENSE_OFFERS": boolean(environ, "LICENSE_OFFERS", False),
         "PUBLIC_LOCAL_PROFILE": environ.get("PUBLIC_LOCAL_PROFILE", "").strip(),

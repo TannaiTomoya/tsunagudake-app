@@ -435,6 +435,8 @@ cd /var/www/tsunagudake-app && bash deploy/prune_deploy_backups.sh ~/.local/stat
 
 毎日 **03:30（日本時間）** に `deploy/backup.sh` を実行します。時刻と一意の文字列を含む gzip をサーバー内に7日、別の会社のオブジェクトストレージに30日保存します。デプロイ前の控えとは別のディレクトリです。
 
+[実務への切替](live-setup.md) では、アプリの接続先から対象DBを取得し、設定ファイルのホストとポートを照合します。対象は従来の `tsunagudake` と専用の `tsunagudake_live` のみです。後者の保存先は日次・反映前の各フォルダおよびバケットの `tsunagudake/daily/` の下にある `tsunagudake_live/` です。切替後に旧DBのローカル控えは自動整理されません。管理者が保存期限と廃棄を管理してください。
+
 ### 13.1 鍵とバケットの準備
 
 `ubuntu` のホームに専用ディレクトリを作り、次の2ファイルを権限 `600` で用意します。ストレージの鍵はバックアップ専用とし、対象バケットへの書き込みだけを許可します。復元時の読み取りには人のアカウントを使います。アプリの `.env` には入れません。
@@ -579,7 +581,7 @@ torudake（Laravel）の入れ方は、torudake のリポジトリの手順書�
 | GitHub から読むための鍵 | 1つの鍵を、2つのリポジトリの Deploy key にはできない。鍵と、`~/.ssh/config` の別名を、アプリごとに作る |
 | 置き場所・`.env` | `/var/www/` の下の別のフォルダ。`.env` は、それぞれ `chmod 600` |
 | 再起動の許可 | sudoers は、サービスごとに1行 |
-| バックアップ | `deploy/backup.sh` が取るのは、`tsunagudake` の DB だけ。torudake の DB は入らない |
+| バックアップ | `deploy/backup.sh` が取るのは、アプリが使用する対象DBだけ。torudake の DB は入らない |
 | PHP | Ubuntu 26.04 の apt で入る PHP は 8.5。torudake が前提にしている版と違えば、torudake の側で確かめる |
 
 メモリ：手元の 26.04 のコンテナでは、MySQL 8.4 が約520MB、つなぐだけの gunicorn が合わせて約200MB だった。2GB のプランに torudake を足したら、`free -m` の `available` を見る。
