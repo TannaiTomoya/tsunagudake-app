@@ -2,7 +2,9 @@
 
 ## 実務用への移行
 
-会計事務所と企業は Office.is_business で区別し所属の認可を共用する。送付側の鍵は連携ごとにハッシュで保存し、HTTPS で月と件数だけを受け取る。会計資料の集計・チャット通知は社内端末の tools/aix_bridge.py が行う。アプリにチャットの認証情報や原本は入れない。公開情報は BASE_URL と任意の PUBLIC_LOCAL_PROFILE に限定する。
+会計事務所と企業は Office.is_business で区別し所属の認可を共用する。送付側の鍵は連携ごとにハッシュで保存し、HTTPS で月と件数だけを受け取る。会計資料の集計・チャット通知は社内端末の tools/aix_bridge.py が行う。アプリにチャットの認証情報や原本は入れない。運営の公開情報は BASE_URL、OPERATOR_NAME、PUBLIC_CONTACT と任意の PUBLIC_LOCAL_PROFILE で設定する。
+
+実務の一般受付は PUBLIC_SIGNUP=1 で開く。初回準備は [専用DBの手順](live-setup.md) を参照。反映時と日次の控えはアプリの接続先と照合し、DB別に保存する。
 
 [実務導入手順](aix-launch.md) を参照。以下の発表用デモ・共有ログイン・初期化の記載は旧仕様。
 

@@ -2,7 +2,7 @@
 {% block title %}{{ service[0] }}{% endblock %}
 {% block content %}
 <div class="page-head"><div><p class="eyebrow">業務別の使い方</p><h1>{{ service[0] }}</h1><p>{{ service[1] }}</p></div>
-{% if config.APP_ENV != 'demo' %}<a class="action" href="{{ url_for('aix.start',kind={'accounting':'office','engineers':'engineer','business':'business'}[slug]) }}">利用を申し込む {{ icon('arrow-right') }}</a>{% endif %}</div>
+{% if config.APP_ENV != 'demo' and config.PUBLIC_SIGNUP %}<a class="action" href="{{ url_for('aix.start',kind={'accounting':'office','engineers':'engineer','business':'business'}[slug]) }}">利用を申し込む {{ icon('arrow-right') }}</a>{% endif %}</div>
 <div class="steps-aix">
 {% for heading,body in service[2] %}
 <section class="sheet"><p class="eyebrow">0{{ loop.index }}</p><h2>{{ heading }}</h2><p>{{ body }}</p></section>

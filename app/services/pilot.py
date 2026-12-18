@@ -12,6 +12,7 @@ from app.extensions import db
 from app.models import (
     AccessRequest,
     Engagement,
+    Invitation,
     LicenseOffer,
     MemberRole,
     MonthlyBudget,
@@ -123,6 +124,40 @@ def apply(form: Form) -> None:
         db.session.rollback()
 
 
+def _invited(email: str) -> bool:
+    return (
+        db.session.scalar(
+            select(Invitation.id).where(
+                Invitation.email == email,
+                Invitation.used_at.is_(None),
+                Invitation.expires_at > utc_now(),
+                Invitation.is_demo.is_(False),
+            )
+        )
+        is not None
+    )
+
+
+def private_request(form: Form, actor: int) -> None:
+    """運営が本人の同意を確認済みの申込を受け付ける。招待は別操作。"""
+    if form.get("consent") != "yes":
+        raise Invalid("申込者の希望と連絡の同意を確認してください。")
+    email = _email(form.get("email", ""))
+    kind = choice(form, "kind", KINDS)
+    if (
+        db.session.scalar(select(AccessRequest.id).where(AccessRequest.email == email))
+        or db.session.scalar(select(User.id).where(User.email == email))
+        or _invited(email)
+    ):
+        raise Invalid(
+            "受付・招待・登録済みの連絡先です。現在の状態を確認してください。"
+        )
+    lead = AccessRequest(email=email, kind=kind)
+    db.session.add(lead)
+    db.session.flush()
+    save("private_request_received", actor, target=lead.id)
+
+
 def provision(form: Form, actor: int) -> None:
     lead = db.session.get(AccessRequest, number(form, "lead"), with_for_update=True)
     if lead is None:
@@ -133,6 +168,8 @@ def provision(form: Form, actor: int) -> None:
         return
     if form.get("verified") != "yes":
         raise Invalid("連絡先と申込者の権限を確認してください。")
+    if _invited(lead.email):
+        raise Invalid("有効な招待があります。登録または期限を確認してください。")
     office_id = None
     if lead.kind != "engineer":
         name = form.get("name", "").strip()

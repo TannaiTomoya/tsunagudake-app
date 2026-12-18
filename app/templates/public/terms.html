@@ -4,6 +4,8 @@
 <h1>利用規約（案）</h1>
 <p><strong>この文面は案です。</strong>実際の事務所が使う前に、専門家に確かめて直します。</p>
 
+{% if config.OPERATOR_NAME %}<p>運営者　{{ config.OPERATOR_NAME }}</p>{% endif %}
+{% if config.PUBLIC_CONTACT %}<p>お問い合わせ　{{ config.PUBLIC_CONTACT }}</p>{% endif %}
 <h2>つなぐだけがすること</h2>
 <p>会計事務所の困りごとに合うつなぎ手の候補を、理由つきで出します。選ぶ・合意する・確かめる・確定するのは、事務所とつなぎ手です。</p>
 

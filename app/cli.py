@@ -12,6 +12,19 @@ from app.services.municipalities import allowed
 
 
 def init_cli(app: Flask) -> None:
+    @app.cli.command("check-smtp")
+    def check_smtp_connection() -> None:
+        """実務用の SMTP に接続し認証する。メールは送信しない。"""
+        from app.services.mail import MailError, check_smtp
+
+        if app.config["APP_ENV"] != "production":
+            raise click.ClickException("実務環境を指定してください。")
+        try:
+            check_smtp()
+        except MailError as exc:
+            raise click.ClickException(str(exc)) from None
+        click.echo("SMTP の接続と認証を確認しました。メールは送っていません。")
+
     @app.cli.command("verify-live")
     def verify_live() -> None:
         """切替時の確認だけを行う。DB は更新せず、メールも送らない。"""

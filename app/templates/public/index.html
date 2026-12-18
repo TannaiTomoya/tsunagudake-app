@@ -9,9 +9,11 @@
     <p class="intro">週1回通う会計とITがわかる人が、Google ドライブや Chatwork などを事務所に合わせて整え、回るまで付き合います。</p>
     <div class="actions">
       {% if signed_in %}<a class="action" href="{{ nav_home }}">担当のホームを開く{{ icon('arrow-right') }}</a>
-      {% elif config.APP_ENV != 'demo' %}<a class="action" href="{{ url_for('aix.start') }}">利用を申し込む{{ icon('arrow-right') }}</a>{% endif %}
+      {% elif config.APP_ENV != 'demo' and config.PUBLIC_SIGNUP %}<a class="action" href="{{ url_for('aix.start') }}">利用を申し込む{{ icon('arrow-right') }}</a>
+      {% elif config.APP_ENV != 'demo' %}<a class="action" href="{{ url_for('auth.login') }}">ログイン{{ icon('arrow-right') }}</a>{% endif %}
       <a class="action quiet" href="{{ url_for('public.how') }}">{{ icon('book-open') }}しくみを見る</a>
     </div>
+    {% if config.APP_ENV != 'demo' and not config.PUBLIC_SIGNUP and not signed_in %}<p>現在は招待制です。招待メールを受け取った方は、メールのリンクから登録してください。</p>{% endif %}
     <p class="assurance">{{ icon('shield-check') }}エンジニアへの報酬は、減らなければ0円。合意は台帳に残ります。</p>
   </section>
   <div class="reading-pane cover">

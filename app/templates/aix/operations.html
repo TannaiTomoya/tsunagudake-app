@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "aix/forms.html" import fields,picker %}
+{% from "aix/forms.html" import fields,picker,select_field %}
 {% block title %}利用申込と運営収支{% endblock %}
 {% block content %}
 <div class="page-head"><div><p class="eyebrow">運営</p><h1>利用申込と運営収支</h1></div>{{ picker(month) }}</div>
@@ -12,6 +12,17 @@
 <div class="screen-columns work-first aix-panels">
 <section class="sheet decision-pane" id="requests">
 <h2>新規の利用申込</h2>
+<p>一般受付　<strong>{{ "受付中" if config.PUBLIC_SIGNUP else "停止中（個別受付のみ）" }}</strong></p>
+<details{% if not leads and not config.PUBLIC_SIGNUP %} open{% endif %}>
+<summary>本人から受けた申し込みを登録する</summary>
+<p>会計事務所と顧問先企業は、各組織の代表を別々に受け付けます。既存組織の職員には下の職員招待を使ってください。</p>
+<form method="post">{{ fields('private_request') }}
+{{ select_field('kind','申し込んだ方の立場',kinds) }}
+<label>本人の業務用メールアドレス<input type="email" name="email" autocomplete="off" maxlength="255" required></label>
+<label><input type="checkbox" name="consent" value="yes" required> 本人から利用の申し込みを受け、情報の取り扱いを説明し、連絡の同意を確認しました。</label>
+<small>この操作ではメールは送られません。受付後、本人と権限を確認してから招待します。</small>
+<button>申込の一覧に追加する</button></form>
+</details>
 {% for lead in leads %}
 <details><summary>{{ kinds[lead.kind] }}　{{ lead.email }}</summary>
 <form method="post">{{ fields('invite','lead',lead.id) }}
