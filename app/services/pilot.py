@@ -114,9 +114,7 @@ def apply(form: Form) -> None:
     buckets = login_buckets(email, namespace="apply")
     check_login(buckets)
     finish_login(buckets, successful=False)
-    if not db.session.scalar(
-        select(AccessRequest.id).where(AccessRequest.email == email)
-    ) and not db.session.scalar(select(User.id).where(User.email == email)):
+    if not _already_requested(email):
         db.session.add(AccessRequest(email=email, kind=kind))
     try:
         db.session.commit()
@@ -138,17 +136,22 @@ def _invited(email: str) -> bool:
     )
 
 
+def _already_requested(email: str) -> bool:
+    return (
+        db.session.scalar(select(AccessRequest.id).where(AccessRequest.email == email))
+        is not None
+        or db.session.scalar(select(User.id).where(User.email == email)) is not None
+        or _invited(email)
+    )
+
+
 def private_request(form: Form, actor: int) -> None:
     """運営が本人の同意を確認済みの申込を受け付ける。招待は別操作。"""
     if form.get("consent") != "yes":
         raise Invalid("申込者の希望と連絡の同意を確認してください。")
     email = _email(form.get("email", ""))
     kind = choice(form, "kind", KINDS)
-    if (
-        db.session.scalar(select(AccessRequest.id).where(AccessRequest.email == email))
-        or db.session.scalar(select(User.id).where(User.email == email))
-        or _invited(email)
-    ):
+    if _already_requested(email):
         raise Invalid(
             "受付・招待・登録済みの連絡先です。現在の状態を確認してください。"
         )
@@ -223,6 +226,17 @@ def operations(month: str) -> dict[str, object]:
         if budget
         else None
     )
+    leads = db.session.scalars(select(AccessRequest).order_by(AccessRequest.id)).all()
+    # 組織の招待時のみ、入力候補を全ての申込で共有する。
+    towns = (
+        db.session.execute(
+            select(Municipality.code, Municipality.region_group, Municipality.name)
+            .where(~Municipality.code.startswith("9"))
+            .order_by(Municipality.code)
+        ).all()
+        if any(lead.kind != "engineer" for lead in leads)
+        else []
+    )
     return dict(
         orgs=orgs,
         fees=fees,
@@ -230,9 +244,8 @@ def operations(month: str) -> dict[str, object]:
         unpaid=unpaid,
         totals=totals,
         budget=budget,
-        leads=db.session.scalars(
-            select(AccessRequest).order_by(AccessRequest.id)
-        ).all(),
+        leads=leads,
+        towns=towns,
         kinds=KINDS,
     )
 

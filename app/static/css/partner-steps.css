@@ -1,0 +1,61 @@
+/* 資料の受け渡し。選んだ月と連携先、確認の順番を両画面で追えるようにする。 */
+.page .pair-head > div { min-width: 0; overflow-wrap: anywhere; }
+.page .pair-head .month-picker { margin-bottom: 0; }
+.pair-head .action, .pair-steps .action { max-width: 100%; white-space: normal; }
+.pair-steps .pair-card h3 { overflow-wrap: anywhere; margin-top: 0; }
+.pair-steps .pair-card > details { margin-block: 1rem 0; }
+.pair-steps .pair-card > details:last-child summary { color: var(--muted); }
+.pair-path { margin: 0; padding: 0; counter-reset: stage; }
+.pair-path li {
+  counter-increment: stage;
+  list-style: none;
+  position: relative;
+  padding: .9rem 0 .9rem 2.9rem;
+  color: var(--muted);
+}
+.pair-path li + li { border-top: 1px solid var(--border); }
+.pair-path li::before {
+  content: counter(stage);
+  position: absolute;
+  left: 0;
+  top: .9rem;
+  width: 2rem;
+  line-height: 2rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--action);
+  background: var(--tint);
+}
+.pair-path strong { display: block; color: var(--text); }
+.pair-counts dd { text-align: right; text-wrap: balance; font-weight: 700; }
+.pair-instruction { padding: .8rem 1rem; background: var(--cream); border-left: 3px solid var(--ochre); }
+.board-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: 0 0 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.board-month a { padding: .75rem 1rem; }
+.page .board-extra { margin-top: 1rem; }
+.board-extra form { margin-top: .8rem; }
+.receipt-table tr { scroll-margin-block: 2rem; }
+.receipt-table tr:target :is(th,td) { background: var(--mist); }
+.page .receipt-table .receipt-actions { width: 32%; }
+.receipt-actions > small { color: var(--muted); display: block; margin-bottom: .4rem; }
+.page .receipt-actions details { padding: .7rem; margin-bottom: 0; }
+.receipt-actions :is(label,input,button) { margin-bottom: 0; }
+.page .receipt-actions button { padding: .5rem .9rem; }
+@media (max-width: 767px) {
+  .page .pair-head .month-picker { width: 100%; }
+  .page .pair-steps .pair-counts { grid-template-columns: auto minmax(0, 1fr); }
+  .pair-steps .pair-counts :is(dt, dd) { padding: .6rem .4rem; font-size: .88rem; }
+  .board-extra > summary { text-wrap: balance; }
+  .page .receipt-table .receipt-actions { width: auto; display: block; }
+  .page .receipt-table .receipt-actions::before { content: none; }
+  .page .receipt-table .receipt-actions form { display: block; }
+  .page .receipt-actions button { width: 100%; margin-top: .4rem; }
+  .board-month a { padding: .75rem .55rem; }
+}

@@ -3,7 +3,11 @@
 {% block title %}利用申込と運営収支{% endblock %}
 {% block content %}
 <div class="page-head"><div><p class="eyebrow">運営</p><h1>利用申込と運営収支</h1></div>{{ picker(month) }}</div>
-{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if error %}<p role="alert">{{ error }}</p>
+{% elif processed=='private_request' %}<p role="status">申込の一覧に追加しました。本人と権限を確認してから招待してください。</p>
+{% elif processed=='invite' %}<p role="status">招待メールを用意しました。<a href="{{ url_for('admin.mail') }}">送信状況を確認する</a></p>
+{% elif processed=='dismiss' %}<p role="status">招待せずに申込を取り下げました。</p>
+{% endif %}
 <div class="metrics">
 {% for glyph,label,value,unit in [('inbox','未処理の利用申込',leads|length,'件'),('wallet','対象月分の入金済み',received,'円'),('calculator','原価を引いた収支',totals.balance if totals else none,'円')] %}
 <a href="{{ '#requests' if loop.first else '#cost' }}">{{ icon(glyph) }}<span>{{ label }}</span><strong>{{ "{:,}".format(value) if value!=none else "—" }}<small>{{ unit }}</small></strong></a>
@@ -23,13 +27,23 @@
 <small>この操作ではメールは送られません。受付後、本人と権限を確認してから招待します。</small>
 <button>申込の一覧に追加する</button></form>
 </details>
+{% if leads %}
+<p>申し込んだ方を選び、本人と権限を確認してから招待してください。招待の期限は発行から48時間です。</p>
+{% endif %}
+{% if towns %}
+<datalist id="invite-towns">
+  {% for code,region,town in towns %}<option value="{{ code }}">{{ region }} {{ town }}</option>{% endfor %}
+</datalist>
+{% endif %}
 {% for lead in leads %}
-<details><summary>{{ kinds[lead.kind] }}　{{ lead.email }}</summary>
+{% set retry = error and request.form.get('action')=='invite' and request.form.get('lead')==lead.id|string %}
+<details{% if retry %} open{% endif %}><summary>{{ kinds[lead.kind] }}　{{ lead.email }}</summary>
 <form method="post">{{ fields('invite','lead',lead.id) }}
 {% if lead.kind!='engineer' %}
-<label>確認した組織名<input name="name" maxlength="100" required></label>
-<div class="visit-when"><label>市区町村コード（5桁）<input name="code" inputmode="numeric" pattern="[0-9]{5}" required></label>
-<label>作業の時給（円）<input name="hourly" type="number" min="1000" max="20000" required></label></div>
+<label>確認した組織名<input name="name" value="{{ request.form.get('name','')[:100] if retry else '' }}" maxlength="100" required></label>
+<div class="visit-when"><label>市区町村コード（5桁）<input name="code" title="市区町村名で検索して候補を選ぶか、5桁の数字を入力してください。" list="invite-towns" autocomplete="off" pattern="[0-9]{5}" value="{{ request.form.get('code','') if retry else '' }}" placeholder="市区町村名で検索" required>
+<small>地名から候補を選ぶか、5桁のコードを入力します。</small></label>
+<label>作業の時給（円）<input name="hourly" type="number" min="1000" max="20000" value="{{ request.form.get('hourly','') if retry else '' }}" required></label></div>
 {% endif %}
 <label><input name="verified" value="yes" type="checkbox" required> 本人・所属・登録権限を確認しました</label>
 <button type="submit">個別の招待メールを用意する</button>
@@ -37,6 +51,7 @@
 <details><summary>申込を取り下げる</summary><form method="post">{{ fields('dismiss','lead',lead.id) }}<button class="secondary outline">招待せずに申込を削除する</button></form></details>
 </details>
 {% else %}<p>現在、確認待ちの申込はありません。</p>{% endfor %}
+<p><a href="{{ url_for('admin.mail') }}">招待メールの送信状況を確認する</a></p>
 <p><a href="{{ url_for('admin.invite_account') }}">既存組織の職員を招待する</a></p>
 <h2>利用料の合意と入金</h2>
 <p>合意済み・入金待ち　<strong>{{ "{:,}".format(unpaid) }}円</strong></p>

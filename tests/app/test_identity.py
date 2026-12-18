@@ -1416,7 +1416,7 @@ def test_t21_menu_follows_authenticated_membership(
     assert f'href="{path}"' in menu and f'href="{href}"' in menu
     assert absent not in menu and "/o/2/" not in menu
     assert ("メッセージ" in menu) == (role != Role.ADMIN)
-    assert ("fuse.basic.min.js" in page) == (role in {Role.ADMIN, Role.OFFICE})
+    assert "fuse.basic.min.js" in page
 
 
 def test_t21_admin_view_keeps_admin_menu_and_readonly_office(

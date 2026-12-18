@@ -1,0 +1,92 @@
+/* 同じメニューを、PC は固定欄、狭い画面はドロワーで使う。 */
+.menu-panel [hidden], .drawer [hidden], #work-nav[hidden] { display: none; }
+.menu-panel .menu-close { display: flex; align-items: center; gap: .45rem; }
+.jump-search {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .35rem;
+  margin: .5rem 0 0;
+  padding: 0 .6rem;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--muted);
+}
+.jump-search:focus-within { outline: 2px solid var(--action); outline-offset: 1px; }
+.jump-search label { margin: 0; display: flex; }
+.jump-search .icon { width: 1.12rem; height: 1.12rem; }
+.jump-search input[type=search] {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  font-size: 1rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  color: var(--text);
+}
+.jump-search kbd { font-size: .74rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: .15rem .3rem; }
+.drawer .jump-search kbd, .jump-search:focus-within kbd, .jump-search:has(input:not(:placeholder-shown)) kbd,
+.jump-search output:empty { display: none; }
+.jump-search output { grid-column: 1 / -1; font-size: .85rem; line-height: 1.6; padding-bottom: .45rem; }
+.menu-panel a[data-best] { color: var(--action); background: var(--mist); text-decoration: underline; }
+.menu-panel nav strong { letter-spacing: .03em; }
+.menu-panel nav a { line-height: 1.55; }
+.menu-panel nav a:focus-visible { outline: 2px solid var(--action); outline-offset: -2px; }
+@media screen and (min-width: 1120px) {
+  .shell[data-sidebar] {
+    display: grid;
+    grid-template-columns: 16.25rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    min-height: 100dvh;
+  }
+  .shell[data-sidebar] .mast { grid-column: 1/-1; }
+  .shell[data-sidebar] .mast-inner { max-width: none; width: calc(100% - 3rem); min-height: 68px; }
+  .shell[data-sidebar] .workspace { min-width: 0; container-type: inline-size; }
+  .shell[data-sidebar] main, .shell[data-sidebar] .legal-links { width: calc(100% - 3.5rem); }
+  .shell[data-sidebar] main:not(.overview) { margin-top: 1.75rem; }
+  #work-nav {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) var(--surface);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    scroll-padding: 5.5rem 0 5rem;
+  }
+  #work-nav .menu-panel { padding: 0 .85rem 6rem; }
+  #work-nav .jump-search { position: sticky; top: .9rem; z-index: 1; margin-top: 1rem; box-shadow: 0 -.85rem var(--surface), 0 .45rem var(--surface); }
+  #work-nav input { font-size: .94rem; }
+  #work-nav .menu-title { display: none; }
+  #work-nav nav { margin: .85rem 0 0; border: 0; }
+  #work-nav nav + nav { border-top: 1px solid var(--border); padding-top: .45rem; }
+  #work-nav nav strong { padding: .55rem .7rem .3rem; margin: 0; font-size: .8rem; }
+  #work-nav nav strong:not(:first-child) { border-top: 1px solid var(--border); margin-top: .75rem; padding-top: .85rem; }
+  #work-nav nav a {
+    font-size: .93rem;
+    font-weight: 550;
+    padding: .62rem .7rem;
+    gap: .7rem;
+    min-height: 44px;
+    border-radius: 2px;
+  }
+  #work-nav nav a[aria-current] { font-weight: 750; box-shadow: inset 3px 0 var(--action); }
+  #work-nav nav a .icon { width: 1.13rem; height: 1.13rem; }
+  #work-nav .menu-panel:has(input:not(:placeholder-shown)) nav strong { display: none; }
+  /* サイドバーを除いた作業幅に合わせて比較表と入力欄を並べ替える。 */
+  @container (max-width: 1010px) {
+    .workspace .desk, .workspace .screen-columns { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+    .workspace .screen-columns > :is(.decision-pane,.reading-pane) { grid-area: auto; position: static; }
+    .workspace .home-tasks a { padding-inline: .7rem; }
+  }
+}
+@media print { #work-nav { display: none; } }

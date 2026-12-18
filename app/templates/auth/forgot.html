@@ -1,9 +1,12 @@
 {% extends "base.html" %}
+{% block title %}パスワードを忘れたとき{% endblock %}
+{% block layout %}page entry access-page{% endblock %}
 {% block content %}
 <h1>パスワードを忘れたとき</h1>
 {% if completed %}
-<p>登録されているアドレスには、パスワードの再設定リンクをお送りします。</p>
+<p>登録されているアドレスには、パスワードの再設定リンクをお送りします。発行から30分以内にメールのリンクを開いてください。</p>
 {% else %}
+<p>登録したメールアドレスを入力してください。</p>
 <form method="post">
   {{ form.hidden_tag() }}
   {{ form.email.label }} {{ form.email(required=true, maxlength=255, autocomplete="email") }}

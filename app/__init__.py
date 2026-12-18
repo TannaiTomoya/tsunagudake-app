@@ -18,6 +18,9 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     if config:
         app.config.update(config)
     validate_config(app.config)
+    if app.config["APP_ENV"] == "production" and not app.config["POLICIES_CONFIRMED"]:
+        # 未確定の文面で一般の連絡先を受け付けない。運営の初回ログインは可能。
+        app.config["PUBLIC_SIGNUP"] = False
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     db.init_app(app)
     migrate.init_app(app, db)

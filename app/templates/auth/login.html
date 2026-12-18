@@ -1,16 +1,33 @@
 {% extends "base.html" %}
 {% block title %}ログイン{% endblock %}
-{% block layout %}page entry{% endblock %}
+{% block layout %}page access-page{% endblock %}
 {% block content %}
-<p class="eyebrow">{{ icon('user-round') }}つなぐだけ</p>
-<h1>ログイン</h1>
-<p>会計事務所・企業・エンジニア・運営、それぞれのホームが開きます。</p>
-{% if failed %}<p role="alert">メールアドレスまたはパスワードをご確認ください。</p>{% endif %}
-<form method="post" action="{{ url_for('auth.login') }}">
-  {{ form.hidden_tag() }}
-  {{ form.email.label }} {{ form.email(autocomplete="username", maxlength=255) }}
-  {{ form.password.label }} {{ form.password(autocomplete="current-password", maxlength=1024) }}
-  <button type="submit">ログインする</button>
-</form>
-<p><a href="{{ url_for('accounts.forgot') }}">パスワードを忘れたとき</a></p>
+<div class="screen-columns work-first access-grid">
+  <section class="decision-pane sheet">
+    <p class="eyebrow">{{ icon('user-round') }}登録済みの方</p>
+    <h1>ログイン</h1>
+    {% if failed %}<p role="alert">メールアドレスまたはパスワードをご確認ください。</p>{% endif %}
+    <form method="post" action="{{ url_for('auth.login') }}">
+      {{ form.hidden_tag() }}
+      {{ form.email.label }} {{ form.email(autocomplete="username", maxlength=255) }}
+      {{ form.password.label }} {{ form.password(autocomplete="current-password", maxlength=1024) }}
+      {% if config.APP_ENV == 'production' or config.MFA_REQUIRED %}<p class="access-note">{{ icon('shield-check') }}次の画面で2段階認証を行います。</p>{% endif %}
+      <button type="submit">ログインする</button>
+    </form>
+    <p><a href="{{ url_for('accounts.forgot') }}">パスワードを忘れたとき</a></p>
+  </section>
+  <aside class="sheet reading-pane">
+    <h2>{{ icon('mail') }}招待メールをお持ちの方</h2>
+    <p>初めにメールのリンクを開き、表示名とパスワードを登録してください。リンクの有効期限は発行から48時間です。</p>
+    <h2>初めて利用する方</h2>
+    {% if config.PUBLIC_SIGNUP and config.APP_ENV != 'demo' %}
+    <p>会計事務所・企業の代表、エンジニアご本人から申し込みを受け付けています。</p>
+    <a class="action quiet" href="{{ url_for('aix.start') }}">{{ icon('circle-plus') }}新規利用を申し込む</a>
+    {% else %}
+    <p>現在は招待制です。ご利用を希望される場合は運営にお問い合わせください。</p>
+    {% if config.PUBLIC_CONTACT %}<p>運営窓口　{{ config.PUBLIC_CONTACT }}</p>{% endif %}
+    {% endif %}
+    <p class="access-link">職員の方は、所属先の代表に招待をご相談ください。</p>
+  </aside>
+</div>
 {% endblock %}
