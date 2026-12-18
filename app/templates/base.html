@@ -35,10 +35,17 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home-tasks.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/wayfinding.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/guide-ask.css', v='2') }}">
-    {% if request.endpoint in ("auth.office_home", "admin.index") %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/desktop.css') }}">
+    {% if request.endpoint in ('aix.partners', 'collection.office_board', 'collection.token') %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/partner-steps.css') }}">
+    {% endif %}
+    {% if request.blueprint == 'auth' or request.endpoint in ('aix.start', 'aix.operations') %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/entry.css') }}">
+    {% endif %}
+    {% if signed_in %}
     <script defer src="{{ url_for('static', filename='vendor/fuse/fuse.basic.min.js') }}"></script>
     {% endif %}
-    <script defer src="{{ url_for('static', filename='js/workspace.js', v='2') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/workspace.js', v='3') }}"></script>
     {% if request.endpoint in ("public.how", "auth.talent_home", "matching.candidates", "matching.invitation", "matching.office_engagement", "matching.talent_engagement", "statements.invoice") %}<script defer src="{{ url_for('static', filename='js/documents.js', v='2') }}"></script>{% endif %}
     {% if request.endpoint in ("matching.talent_engagement", "matching.checkin", "auth.office_profile", "auth.office_location") %}<script defer src="{{ url_for('static', filename='js/checkin.js') }}"></script>{% endif %}
     {% if guide_lines %}
@@ -51,6 +58,7 @@
     <a class="skip-link" href="#main">本文へ移動します</a>
     <div class="shell">
       {% include "navigation.html" %}
+      {% if signed_in %}<aside id="work-nav" aria-label="業務メニュー" hidden></aside>{% endif %}
       <div class="workspace">
         <main id="main" tabindex="-1" class="{% block layout %}page{% endblock %}">{% if progress_step is defined %}
           {{ work_steps(progress_step) }}
@@ -58,8 +66,8 @@
         <footer class="legal-links">
           <a href="{{ nav_home if signed_in else url_for('public.index') }}">{{ '担当のホーム' if signed_in else 'ホーム' }}</a>
           <a href="{{ url_for('public.how', _anchor='fees') }}">料金と支払い</a>
-          <a href="{{ url_for('public.terms') }}">利用規約（案）</a>
-          <a href="{{ url_for('public.privacy') }}">プライバシーポリシー（案）</a>
+          <a href="{{ url_for('public.terms') }}">利用規約{% if not config.POLICIES_CONFIRMED %}（案）{% endif %}</a>
+          <a href="{{ url_for('public.privacy') }}">プライバシーポリシー{% if not config.POLICIES_CONFIRMED %}（案）{% endif %}</a>
         </footer>
       </div>
     </div>

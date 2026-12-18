@@ -1,0 +1,65 @@
+/* ログインと申し込み。入力を先に、迷ったときの選択肢を横に置く。 */
+.shell .access-page:not(.entry) { max-width: 65rem; margin-inline: auto; }
+.shell .access-page.entry { max-width: 33rem; margin-top: 0; }
+.access-page .access-grid .sheet { padding: clamp(1.15rem, 3vw, 2.1rem); }
+.access-grid .reading-pane { background: var(--mist); position: static; }
+.access-grid .eyebrow::before { display: none; }
+.access-grid .eyebrow { margin-bottom: .5rem; }
+.access-grid h1 { font-size: clamp(1.55rem, 2.2vw, 2rem); }
+.access-grid .access-link { padding-top: 1.15rem; margin-top: 1.2rem; border-top: 1px solid var(--border); }
+.access-grid .access-note { display: flex; align-items: center; gap: .45rem; color: var(--muted); }
+.access-page form { padding: 0; border: none; }
+.access-page form button { width: 100%; margin-bottom: .45rem; }
+.access-page form input + small { display: block; margin: -.65rem 0 1rem; }
+.access-page form > label:not(.access-consent), .access-roles legend { font-weight: 700; }
+.access-page form > label:not(.access-consent) input { font-weight: 400; }
+.access-page .access-roles { padding: 0; border: 0; display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: .45rem; margin: 0 0 1.1rem; }
+.access-roles legend { margin-bottom: .4rem; }
+.access-roles label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  margin: 0;
+  width: 100%;
+  padding: .7rem .3rem;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.access-roles label:is(:hover,:has(:checked)) { border-color: var(--action); background: var(--rail); }
+.access-roles label:has(:checked) { box-shadow: inset 0 -2px var(--action); color: var(--action-hover); font-weight: 700; }
+.access-page .access-consent { font-weight: 400; display: flex; gap: .6rem; align-items: flex-start; margin-block: .2rem .6rem; }
+.access-page .access-consent input { margin: .2rem 0 0; flex: none; }
+.access-page .access-roles input { margin: 0; flex: none; }
+.access-page .access-steps { counter-reset: step; padding: 0; margin-top: 1.1rem; }
+.access-page .access-steps li {
+  list-style: none;
+  position: relative;
+  padding-left: 2.6rem;
+  margin-bottom: 1rem;
+  color: var(--muted);
+}
+.access-steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  background: var(--tint);
+  color: var(--action-hover);
+  font-weight: 700;
+}
+.access-steps strong { display: block; color: var(--text); margin-bottom: .3rem; }
+.access-page #setup-key { display: block; padding: .7rem; user-select: all; overflow-wrap: anywhere; white-space: normal; }
+.access-codes { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap: .6rem; padding: 0; }
+.access-page .access-codes li { list-style: none; margin: 0; }
+@media (max-width: 1023px) {
+  .shell .access-page:not(.entry) { max-width: 39rem; }
+}
+@media (max-width: 590px) {
+  .access-page .access-roles { grid-template-columns: 1fr; }
+  .access-roles label { padding-inline: .8rem; justify-content: flex-start; gap: .8rem; }
+}

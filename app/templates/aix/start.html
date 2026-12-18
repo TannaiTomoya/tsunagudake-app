@@ -1,29 +1,53 @@
 {% extends "base.html" %}
-{% block title %}利用の申し込み{% endblock %}
+{% block title %}{{ '申し込み後の流れ' if submitted else '利用の申し込み' }}{% endblock %}
+{% block layout %}page access-page{% endblock %}
 {% block content %}
-<div class="screen-columns work-first">
-<section class="decision-pane sheet">
-<h1>利用の申し込み</h1>
-{% if submitted %}
-<p role="status">お申し込みの手続きを受け付けました。新規の方には運営が確認後、登録用の招待をお送りします。</p>
-<a href="{{ url_for('auth.login') }}">登録済みの方はログイン</a>
-{% else %}
-<p>組織ごとに、代表の方からお申し込みください。エンジニアは個人で登録できます。</p>
-{% if error %}<p role="alert">{{ error }}</p>{% endif %}
-<form method="post">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>立場<select name="kind" required>{% for k,label in kinds.items() %}<option value="{{ k }}"{% if k==request.args.get('kind') %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-  <label>業務用メールアドレス<input name="email" autocomplete="email" type="email" maxlength="255" required></label>
-  <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
-  <label><input type="checkbox" name="consent" value="yes" required> <a href="{{ url_for('public.privacy') }}">情報の取り扱い</a>を読み、登録確認の連絡に同意します。</label>
-  <button type="submit">申し込む</button>
-</form>
-{% endif %}
-</section>
-<section class="reading-pane sheet">
-<h2>ご利用までの流れ</h2>
-<ol><li>運営が連絡先と利用目的を確認します。</li><li>届いた招待から48時間以内に個人アカウントを登録します。</li><li>本番では認証アプリを設定し、自分の組織から連携を始めます。</li></ol>
-<p>申し込みだけで料金は発生しません。職員の追加は代表の方から運営へご相談ください。</p>
-</section>
+<div class="screen-columns work-first access-grid">
+  <section class="decision-pane sheet">
+    {% if submitted %}
+    <p class="eyebrow">{{ icon('check') }}申し込み後の流れ</p>
+    <h1>運営の確認をお待ちください</h1>
+    <p role="status">お申し込みの手続きを受け付けました。初めての方には、運営がご本人と登録権限を確認した後に招待メールをお送りします。</p>
+    <p>登録済みの方は、これまでのアカウントでログインしてください。</p>
+    <a class="action quiet" href="{{ url_for('auth.login') }}">{{ icon('log-in') }}ログインする</a>
+    {% else %}
+    <p class="eyebrow">{{ icon('circle-plus') }}初めての方へ</p>
+    <h1>利用の申し込み</h1>
+    <p>会計事務所と企業は、それぞれの代表の方が別々にお申し込みください。エンジニアはご本人が申し込みます。</p>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% set selected = request.form.get('kind') if error else request.args.get('kind') %}
+    <form method="post" action="{{ url_for('aix.start') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <fieldset class="access-roles">
+        <legend>どの立場で使いますか？</legend>
+        {% for key, label in kinds.items() %}
+        <label>
+          <input type="radio" name="kind" value="{{ key }}"{% if selected==key %} checked{% endif %} required>
+          <span>{{ '企業の経理担当' if key == 'business' else label }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+      <label>業務用メールアドレス
+        <input name="email" autocomplete="email" type="email" maxlength="255" required value="{{ request.form.get('email','')[:255] if error else '' }}">
+      </label>
+      <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
+      <label class="access-consent">
+        <input type="checkbox" name="consent" value="yes" required>
+        <span><a href="{{ url_for('public.privacy') }}" target="_blank" rel="noopener noreferrer">情報の取り扱い（別タブ）</a>を読み、登録確認の連絡に同意します。</span>
+      </label>
+      <button type="submit">利用を申し込む</button>
+    </form>
+    <p class="access-link">登録済みの方は<a href="{{ url_for('auth.login') }}">ログイン</a></p>
+    {% endif %}
+  </section>
+  <aside class="sheet reading-pane">
+    <h2>ご利用までの流れ</h2>
+    <ol class="access-steps">
+      <li><strong>運営が申し込みを確認</strong>利用目的と登録権限を確認します。申し込みだけで料金は発生しません。</li>
+      <li><strong>招待メールから登録</strong>招待の発行から48時間以内に、表示名とパスワードを登録してください。</li>
+      <li><strong>初めてのログイン</strong>認証アプリを設定し、予備コードを保管します。会計事務所と企業の代表は、ホームから連携を始められます。</li>
+    </ol>
+    <p class="access-link">すでに登録した組織に職員を追加する場合は、代表の方から運営へご相談ください。</p>
+  </aside>
 </div>
 {% endblock %}

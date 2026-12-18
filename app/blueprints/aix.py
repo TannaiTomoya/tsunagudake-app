@@ -8,6 +8,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    session,
     url_for,
 )
 from flask.typing import ResponseReturnValue
@@ -67,9 +68,12 @@ def start() -> ResponseReturnValue:
     if not current_app.config["PUBLIC_SIGNUP"]:
         abort(404)
     error = None
+    # 受付後の一度だけ案内する。連絡先や登録の有無はセッションに残さない。
+    receipt = session.pop("application_submitted", False)
     if request.method == "POST":
         try:
             aix.apply(request.form)
+            session["application_submitted"] = True
             return redirect(url_for("aix.start", submitted="1"))
         except (AccountError, aix.Invalid) as exc:
             error = _error(exc)
@@ -77,7 +81,9 @@ def start() -> ResponseReturnValue:
         "aix/start.html",
         kinds=aix.KINDS,
         error=error,
-        submitted=request.args.get("submitted") == "1",
+        submitted=receipt
+        and request.method == "GET"
+        and request.args.get("submitted") == "1",
     ), 422 if error else 200
 
 
@@ -87,12 +93,16 @@ def operations() -> ResponseReturnValue:
     admin = require_role(Role.ADMIN)
     month = _month()
     error = None
+    processed = session.pop("intake_processed", None)
     if request.method == "POST":
+        action = request.form.get("action")
         try:
-            if request.form.get("action") == "private_request":
+            if action == "private_request":
                 aix.private_request(request.form, admin.id)
-            elif request.form.get("action") in ("invite", "dismiss"):
+                session["intake_processed"] = action
+            elif action in ("invite", "dismiss"):
                 aix.provision(request.form, admin.id)
+                session["intake_processed"] = action
             else:
                 aix.finance(
                     request.form, admin.id, month, current_app.config["LICENSE_OFFERS"]
@@ -101,7 +111,11 @@ def operations() -> ResponseReturnValue:
         except (AccountError, aix.Invalid, IntegrityError) as exc:
             error = _error(exc)
     return render_template(
-        "aix/operations.html", month=month, error=error, **aix.operations(month)
+        "aix/operations.html",
+        month=month,
+        error=error,
+        processed=processed,
+        **aix.operations(month),
     ), 422 if error else 200
 
 

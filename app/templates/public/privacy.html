@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}プライバシーポリシー（案）{% endblock %}
+{% block title %}プライバシーポリシー{% if not config.POLICIES_CONFIRMED %}（案）{% endif %}{% endblock %}
 {% block content %}
-<h1>プライバシーポリシー（案）</h1>
-<p><strong>この文面は案です。</strong>実際の事務所が使う前に、専門家に確かめて直します。</p>
+<h1>プライバシーポリシー{% if not config.POLICIES_CONFIRMED %}（案）{% endif %}</h1>
+{% if not config.POLICIES_CONFIRMED %}<p><strong>この文面は案です。</strong>実際の事務所が使う前に、専門家に確かめて直します。</p>{% endif %}
 
 <h2>預かる情報</h2>
 <div class="overflow-auto" role="region" aria-label="預かる情報と使いみち" tabindex="0"><table>

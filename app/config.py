@@ -107,6 +107,8 @@ def load_config(environ: Mapping[str, str]) -> dict[str, Any]:
         "APP_ENV": mode,
         "OPERATOR_NAME": environ.get("OPERATOR_NAME", "").strip(),
         "PUBLIC_SIGNUP": boolean(environ, "PUBLIC_SIGNUP", local),
+        "POLICIES_CONFIRMED": mode == "production"
+        and boolean(environ, "POLICIES_CONFIRMED", False),
         "PUBLIC_CONTACT": environ.get("PUBLIC_CONTACT", "").strip(),
         "LICENSE_OFFERS": boolean(environ, "LICENSE_OFFERS", False),
         "PUBLIC_LOCAL_PROFILE": environ.get("PUBLIC_LOCAL_PROFILE", "").strip(),

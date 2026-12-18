@@ -1,6 +1,6 @@
 {% set role_name='企業' if nav_business else roles[nav_role] %}
-{% macro link(href, glyph, label, extra='') %}
-<a href="{{ href }}"{% if extra %} class="{{ extra }}"{% endif %}{% if request.path == href %} aria-current="page"{% endif %}>{{ icon(glyph) }}{{ label }}</a>
+{% macro link(href, glyph, label, extra='', keywords='') %}
+<a href="{{ href }}"{% if keywords %} data-terms="{{ keywords }}"{% endif %}{% if extra %} class="{{ extra }}"{% endif %}{% if request.path == href %} aria-current="page"{% endif %}>{{ icon(glyph) }}{{ label }}</a>
 {% endmacro %}
 <header class="mast">
   <div class="mast-inner">
@@ -9,25 +9,42 @@
       <div class="menu-panel">
         <div class="menu-title"><strong>メニュー</strong><button type="button" class="menu-close" hidden>{{ icon('x') }}閉じる</button></div>
         {% if signed_in %}
+        <div class="jump-search" hidden>
+          <label for="find-screen">{{ icon('search') }}<span class="guide-sr">画面名や作業を検索</span></label>
+          <input id="find-screen" type="search" autocomplete="off" spellcheck="false" placeholder="画面・作業を検索" aria-keyshortcuts="Control+k Meta+k">
+          <kbd aria-hidden="true">Ctrl K</kbd>
+          <output for="find-screen" aria-live="polite"></output>
+        </div>
         <nav aria-label="担当の仕事">
           <strong>{{ role_name }}</strong>
-          {{ link(nav_home, 'house', '担当のホーム') }}
+          {{ link(nav_home, 'house', '担当のホーム', keywords='トップ 一覧 ダッシュボード') }}
           {% if messaging %}
           {{ link(url_for('auth.today_tasks'), 'list-checks', '今日やること') }}
           {{ link(url_for('messages.inbox'), 'messages-square', 'メッセージ') }}
           {% endif %}
           {% if nav_office_id %}
-          {{ link(url_for('aix.partners',office_id=nav_office_id),'folder-open','資料の受け渡し') }}
+          <strong>資料と業務改善</strong>
+          {{ link(url_for('aix.partners',office_id=nav_office_id),'handshake','資料の受け渡し', keywords='顧問先 連携 承認 送付数 報告 件数 取引先') }}
+          {{ link(url_for('collection.office_board', office_id=nav_office_id), 'folder-open', '資料回収ボード', keywords='到着 受領 未着 確認 件数') }}
           {{ link(url_for('aix.trials',office_id=nav_office_id),'list-checks','2週間の改善記録') }}
           {{ link(url_for('needs.new', office_id=nav_office_id), 'circle-plus', '困りごとを書く') }}
-          {{ link(url_for('collection.office_board', office_id=nav_office_id), 'folder-open', '資料回収ボード') }}
+          {{ link(nav_home ~ '#needs', 'clipboard-list', '困りごと一覧', keywords='見積 候補 伴走 相談 明細') }}
+          <strong>登録と設定</strong>
           {{ link(url_for('auth.office_profile', office_id=nav_office_id), 'building-2', '企業のプロフィール' if nav_business else '事務所のプロフィール') }}
           {{ link(url_for('auth.office_routes', office_id=nav_office_id), 'map-pin', '移動時間') }}
           {% elif nav_role == 'tsunagite' %}
+          <strong>依頼と報酬</strong>
+          {{ link(nav_home ~ '#offers', 'inbox', '声かけを確認', keywords='依頼 返信 未返信') }}
+          {{ link(nav_home ~ '#partners', 'calendar-days', '伴走先と訪問記録', keywords='作業 事務所') }}
+          {{ link(nav_home ~ '#income', 'wallet', '今月の入金予定', keywords='報酬 明細') }}
+          <strong>登録と設定</strong>
           {{ link(url_for('talent.profile'), 'settings-2', 'プロフィールを編集する') }}
           {{ link(nav_home ~ '#trust', 'badge-check', '信用台帳') }}
           {% elif nav_role == 'admin' %}
-          {{ link(url_for('aix.operations'),'calculator','利用申込と運営収支') }}
+          <strong>受付と管理</strong>
+          {{ link(url_for('aix.operations'),'inbox','利用申込と運営収支', keywords='受付 登録 申請') }}
+          {{ link(nav_home ~ '#accounts', 'users', 'アカウント一覧', keywords='利用者') }}
+          {{ link(nav_home ~ '#offices', 'building-2', '登録組織', keywords='会計事務所 企業') }}
           {{ link(url_for('admin.invite_account'), 'user-round', 'アカウントを招待する') }}
           {{ link(url_for('admin.ledger'), 'shield-check', '境界線台帳を検証する') }}
           {{ link(url_for('admin.mail'), 'mail', 'メールの記録') }}
@@ -66,6 +83,7 @@
       <a class="wide" href="{{ url_for('public.how') }}"{% if request.endpoint == 'public.how' %} aria-current="page"{% endif %}>サービスのしくみ</a>
       <a class="wide" href="{{ url_for('public.how', _anchor='fees') }}">料金</a>
       {% if config.APP_ENV != 'demo' %}
+      {% if config.PUBLIC_SIGNUP %}{{ link(url_for('aix.start'), 'circle-plus', '新規申込', 'wide') }}{% endif %}
       {{ link(url_for('auth.login'), 'log-in', 'ログイン', 'login-link') }}
       {% else %}<a class="access-state" href="{{ url_for('public.index', _anchor='availability') }}">{{ icon('clock-3') }}実務環境の準備中</a>{% endif %}
       {% endif %}

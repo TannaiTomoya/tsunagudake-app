@@ -1,14 +1,61 @@
 import os
+import re
+from urllib.parse import urlsplit
 
 import click
 from email_validator import EmailNotValidError, validate_email
 from flask import Flask
 from sqlalchemy import select
+from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
-from app.models import Invitation, Municipality, Office, OutboxMail, Role, Talent, User
+from app.models import (
+    Invitation,
+    Municipality,
+    Office,
+    OutboxMail,
+    Role,
+    SecondFactor,
+    Talent,
+    User,
+)
 from app.services.municipalities import allowed
+
+
+def _signup_issues(app: Flask) -> list[str]:
+    """初回登録後、一般受付を開く前に検査する。設定値は出力しない。"""
+    from tools.prepare_live import LIVE_DB
+
+    issues = []
+    cfg = app.config
+    database = make_url(cfg["SQLALCHEMY_DATABASE_URI"])
+    if database.database != LIVE_DB or database.username != LIVE_DB:
+        issues.append("実務専用のDBと接続ユーザーを確認してください。")
+    if not cfg["RATE_LIMIT_ENABLED"]:
+        issues.append("ログインと申込の回数制限を有効にしてください。")
+    base = urlsplit(cfg["BASE_URL"])
+    if (
+        not cfg["PROXY_FIX"]
+        or base.scheme != "https"
+        or base.hostname not in cfg["TRUSTED_HOSTS"]
+    ):
+        issues.append("公開URL・許可ホスト・プロキシ設定を確認してください。")
+    if not cfg["OPERATOR_NAME"].strip() or not cfg["OPERATOR_NAME"].isprintable():
+        issues.append("公開する運営者名を確認してください。")
+    try:
+        validate_email(cfg["PUBLIC_CONTACT"], check_deliverability=False)
+        validate_email(os.environ.get("SMTP_FROM", ""), check_deliverability=False)
+    except EmailNotValidError:
+        issues.append("公開連絡先と送信元のメールアドレスを確認してください。")
+    port = os.environ.get("SMTP_PORT", "465")
+    if (
+        not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9.-]+", os.environ.get("SMTP_HOST", ""))
+        or not re.fullmatch(r"[0-9]{1,5}", port)
+        or not 1 <= int(port) <= 65535
+    ):
+        issues.append("メール送信サーバーとポートを確認してください。")
+    return issues
 
 
 def init_cli(app: Flask) -> None:
@@ -26,7 +73,8 @@ def init_cli(app: Flask) -> None:
         click.echo("SMTP の接続と認証を確認しました。メールは送っていません。")
 
     @app.cli.command("verify-live")
-    def verify_live() -> None:
+    @click.option("--signup", is_flag=True, help="一般受付の開始条件も検査します。")
+    def verify_live(signup: bool) -> None:
         """切替時の確認だけを行う。DB は更新せず、メールも送らない。"""
         issues = []
         if app.config["APP_ENV"] != "production":
@@ -37,14 +85,24 @@ def init_cli(app: Flask) -> None:
             for table in (Office, User, Invitation, OutboxMail)
         ):
             issues.append("発表用データがあります。実務用の別DBを確認してください。")
-        if not db.session.scalar(
-            select(User.id).where(
-                User.role == Role.ADMIN,
-                User.is_active.is_(True),
-                User.is_demo.is_(False),
+        admins = select(User.id).where(
+            User.role == Role.ADMIN,
+            User.is_active.is_(True),
+            User.is_demo.is_(False),
+        )
+        if signup:
+            issues.extend(_signup_issues(app))
+            admins = admins.join(SecondFactor).where(
+                SecondFactor.last_step.is_not(None),
+                SecondFactor.enrollment_ticket.is_(None),
+                User.last_login_at.is_not(None),
             )
-        ):
-            issues.append("運営アカウントを準備してください。")
+        if not db.session.scalar(admins.limit(1)):
+            issues.append(
+                "運営アカウントで二段階認証を完了してください。"
+                if signup
+                else "運営アカウントを準備してください。"
+            )
         if not db.session.scalar(
             select(Municipality.id).where(~Municipality.code.startswith("9"))
         ):
@@ -58,6 +116,12 @@ def init_cli(app: Flask) -> None:
             issues.append("運営の公開連絡先を設定してください。")
         if issues:
             raise click.ClickException(" ".join(issues))
+        if signup:
+            click.echo(
+                "一般受付の設定と運営の二段階認証を確認しました。"
+                "受付状態は変更していません。招待メールの到着は別途確認してください。"
+            )
+            return
         click.echo(
             "初期設定を確認しました。招待の実送信・二段階認証は別途確認してください。"
         )
