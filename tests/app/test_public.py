@@ -58,7 +58,7 @@ def test_home_uses_local_styles(client: FlaskClient) -> None:
     ):
         assert phrase in plain
     for phrase in (
-        "資料回収の試算例（数字は架空）",
+        "二重入力を減らす",
         "顧問先の相談に",
         "減らなければ0円",
     ):
@@ -78,7 +78,7 @@ def test_screens_never_say_matching() -> None:
 @pytest.mark.parametrize(
     ("path", "title", "status"),
     [
-        ("/", "ホーム｜つなぐだけ", 200),
+        ("/", "会計事務所とエンジニアをつなぐ経理改善・資料回収支援｜つなぐだけ", 200),
         ("/how", "しくみ｜つなぐだけ", 200),
         ("/login", "ログイン｜つなぐだけ", 200),
         ("/missing", "確認してください｜つなぐだけ", 404),
@@ -130,10 +130,8 @@ def test_masu_app_icons(client: FlaskClient) -> None:
         assert f"{width}x{height}" == icon["sizes"]
 
 
-@pytest.mark.parametrize(("path", "example"), [("/", True), ("/how", False)])
-def test_money_flow_shows_who_pays_whom(
-    client: FlaskClient, path: str, example: bool
-) -> None:
+@pytest.mark.parametrize("path", ["/", "/how"])
+def test_money_flow_shows_who_pays_whom(client: FlaskClient, path: str) -> None:
     html = client.get(path).get_data(as_text=True)
     figure = html.split('<figure class="money-flow"', 1)[1].split("</figure>", 1)[0]
     for text in (
@@ -143,10 +141,10 @@ def test_money_flow_shows_who_pays_whom(
         "減った時間 × 時給 × 割合（50%未満）",
         "減らなければ、つなぎ手への料金は0円です。",
         "アプリはお金を預かりません。",
-        "運営の取り分は検討中です。",
+        "紹介料・仲介手数料はともに0円です。",
     ):
         assert text in figure
-    assert ("32,000円" in figure) is example
+    assert "32,000円" not in figure
     if path == "/how":
         assert "理由ごとに何点かを表示します" in html
 

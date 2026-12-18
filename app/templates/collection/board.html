@@ -2,7 +2,8 @@
 {% block title %}資料回収ボード{% endblock %}
 {% block content %}
 <p><a href="{{ url_for('auth.office_home', office_id=office.id) }}">事務所のホームに戻る</a></p>
-<h1>資料回収ボード</h1>
+<div class="page-head"><h1>資料回収ボード</h1>{% if can_write %}<a href="{{ url_for('aix.partners',office_id=office.id,month=month) }}">企業との連携</a>{% endif %}</div>
+<p>送付数と、実際に届いた資料を照合します。数が合っても、内容を確認してから「そろった」を押してください。</p>
 <p>{{ heading }}・{{ month_label }}分。{% if items %}そろった {{ ready }}／{{ items | length }}。届いた資料 {{ received }}件。{% else %}この月の番号は、まだありません。{% endif %}</p>
 <p class="actions">
   <a href="{{ url_for('collection.office_board', office_id=office.id, month=previous) }}">前の月</a>
@@ -18,18 +19,24 @@
 {% endif %}
 {% if items %}
 <div class="overflow-auto statement-table" role="region" aria-label="{{ month_label }}の資料回収" tabindex="0"><table>
-  <thead><tr><th scope="col">顧問先の番号</th><th scope="col">状態</th><th scope="col" data-numeric>届いた資料</th>{% if can_write %}<th scope="col">変える</th>{% endif %}</tr></thead>
+  <thead><tr><th scope="col">顧問先の番号</th><th scope="col">状態</th><th scope="col" data-numeric>送付数</th><th scope="col" data-numeric>届いた資料</th>{% if can_write %}<th scope="col">変える</th>{% endif %}</tr></thead>
   <tbody>{% for item in items %}
     <tr>
       <th scope="row">{{ item.client_no }}</th>
       <td><span class="state" data-status="{{ 'confirmed' if item.is_ready else 'recorded' }}">{{ "そろった" if item.is_ready else "まだ" }}</span></td>
+      <td data-numeric>{% if expected.get(item.client_no) is not none %}{{ expected[item.client_no] }}件{% if expected[item.client_no] != item.received_count %}<small>　差異あり</small>{% endif %}{% else %}未報告{% endif %}</td>
       <td data-numeric>{{ item.received_count }}件</td>
       {% if can_write %}<td>
+        <details><summary>到着数を入力</summary><form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="client_no" value="{{ item.client_no }}">
+          <label>届いた総数<input name="received" type="number" min="0" max="9999" required></label>
+          <button name="action" value="receive" class="secondary outline">保存する</button>
+        </form></details>
         <form method="post" action="{{ url_for('collection.office_board', office_id=office.id) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="month" value="{{ month }}">
           <input type="hidden" name="client_no" value="{{ item.client_no }}">
-          <button class="secondary outline" type="submit" name="action" value="{{ 'pending' if item.is_ready else 'ready' }}" aria-label="番号{{ item.client_no }}を「{{ 'まだ' if item.is_ready else 'そろった' }}」にする">{{ "まだに戻す" if item.is_ready else "そろった" }}</button>
+          <button class="secondary outline" type="submit"{% if not item.is_ready and expected.get(item.client_no,item.received_count)!=item.received_count %} disabled title="送付数と到着数の一致が必要です"{% endif %} name="action" value="{{ 'pending' if item.is_ready else 'ready' }}" aria-label="番号{{ item.client_no }}を「{{ 'まだ' if item.is_ready else 'そろった' }}」にする">{{ "まだに戻す" if item.is_ready else "そろった" }}</button>
         </form>
       </td>{% endif %}
     </tr>

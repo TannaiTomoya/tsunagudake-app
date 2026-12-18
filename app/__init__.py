@@ -41,10 +41,6 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     from app.blueprints.statements import bp as statements_bp
 
     app.register_blueprint(statements_bp)
-    if app.config["APP_ENV"] in {"demo", "development"}:
-        from app.blueprints.demo import bp as demo_bp
-
-        app.register_blueprint(demo_bp)
     from app.blueprints.accounts import bp as accounts_bp
     from app.blueprints.admin import bp as admin_bp
     from app.blueprints.talent import bp as talent_bp
@@ -67,5 +63,8 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(guide_bp)
     app.jinja_env.globals["guide_questions"] = suggestions
     app.jinja_env.globals["guide_topics"] = topics
+    from app.blueprints.aix import bp as aix_bp
+
+    app.register_blueprint(aix_bp)
     init_cli(app)
     return app

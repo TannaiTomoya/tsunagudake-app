@@ -1,7 +1,6 @@
 {% from "icons.html" import icon %}
 {% set brand = "つなぐだけ" %}
 {% set home = request.endpoint == 'public.index' %}
-{% set demo_available = config.APP_ENV in ('demo', 'development') %}
 {% set signed_in = nav_role is defined %}
 {% set roles = {'office': '会計事務所', 'tsunagite': 'エンジニア', 'admin': '運営', 'municipality': '町'} %}
 {% set messaging = nav_role in ('office', 'tsunagite') %}
@@ -17,11 +16,22 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='icons/masu-180.png') }}">
     <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
     <title>{% block title %}ホーム{% endblock %}｜{{ brand }}</title>
+    {% if canonical %}
+    <link rel="canonical" href="{{ canonical }}">
+    <meta name="description" content="{{ description }}">
+    <meta property="og:title" content="{{ self.title() }}｜{{ brand }}">
+    <meta property="og:description" content="{{ description }}">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="{{ config.BASE_URL.rstrip('/') }}/static/office-support.webp">
+    {% if structured %}<script type="application/ld+json">{{ structured|tojson }}</script>{% endif %}
+    {% endif %}
     <link rel="preload" as="style" href="{{ url_for('static', filename='vendor/pico.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/kidou.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/guide-ask.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/aix.css') }}">
     {% if request.endpoint in ("auth.office_home", "admin.index") %}
     <script defer src="{{ url_for('static', filename='vendor/fuse/fuse.basic.min.js') }}"></script>
     {% endif %}
@@ -39,9 +49,6 @@
     <div class="shell">
       {% include "navigation.html" %}
       <div class="workspace">
-        {% if config.APP_ENV == 'demo' %}
-        <aside class="demo-notice">発表用のデモです。数字と名前はすべて架空です。本物の情報を入力しないでください。 <a href="{{ url_for('demo.enter') }}">立場を切り替える</a></aside>
-        {% endif %}
         <main id="main" tabindex="-1" class="{% block layout %}page{% endblock %}">{% if progress_step is defined %}
           <ol class="work-steps" aria-label="仕事の進行">
             {% for label in ('困りごと', '候補', '合意', '訪問', '明細') %}

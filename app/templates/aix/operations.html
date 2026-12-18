@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "aix/forms.html" import fields,picker %}
+{% block title %}利用申込と運営収支{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">運営</p><h1>利用申込と運営収支</h1></div>{{ picker(month) }}</div>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<div class="metrics">
+{% for glyph,label,value,unit in [('inbox','未処理の利用申込',leads|length,'件'),('wallet','対象月分の入金済み',received,'円'),('calculator','原価を引いた収支',totals.balance if totals else none,'円')] %}
+<a href="{{ '#requests' if loop.first else '#cost' }}">{{ icon(glyph) }}<span>{{ label }}</span><strong>{{ "{:,}".format(value) if value!=none else "—" }}<small>{{ unit }}</small></strong></a>
+{% endfor %}
+</div>
+<div class="screen-columns work-first aix-panels">
+<section class="sheet decision-pane" id="requests">
+<h2>新規の利用申込</h2>
+{% for lead in leads %}
+<details><summary>{{ kinds[lead.kind] }}　{{ lead.email }}</summary>
+<form method="post">{{ fields('invite','lead',lead.id) }}
+{% if lead.kind!='engineer' %}
+<label>確認した組織名<input name="name" maxlength="100" required></label>
+<div class="visit-when"><label>市区町村コード（5桁）<input name="code" inputmode="numeric" pattern="[0-9]{5}" required></label>
+<label>作業の時給（円）<input name="hourly" type="number" min="1000" max="20000" required></label></div>
+{% endif %}
+<label><input name="verified" value="yes" type="checkbox" required> 本人・所属・登録権限を確認しました</label>
+<button type="submit">個別の招待メールを用意する</button>
+</form>
+<details><summary>申込を取り下げる</summary><form method="post">{{ fields('dismiss','lead',lead.id) }}<button class="secondary outline">招待せずに申込を削除する</button></form></details>
+</details>
+{% else %}<p>現在、確認待ちの申込はありません。</p>{% endfor %}
+<p><a href="{{ url_for('admin.invite_account') }}">既存組織の職員を招待する</a></p>
+<h2>利用料の合意と入金</h2>
+<p>合意済み・入金待ち　<strong>{{ "{:,}".format(unpaid) }}円</strong></p>
+{% if config.LICENSE_OFFERS %}
+<details><summary>1か月分の利用料を提示する</summary>
+<form method="post">{{ fields('offer') }}<label>組織<select name="organization" required><option value="">選択してください</option>{% for org in orgs %}<option value="{{ org.id }}">{{ org.name }}（番号{{ org.id }}）</option>{% endfor %}</select></label>
+<label>対象月 {{ month }} の税込利用料（円）<input type="number" min="1" max="1000000" name="yen" required></label>
+<label><input type="checkbox" name="terms" required value="yes"> 取引条件と振込先を双方で確認しました。提示後は同月の金額を変更できません。</label>
+<button>先方の代表に提示する</button></form></details>
+{% else %}<p>月額利用料の提示・入金記録は停止中です。試算しても請求されません。</p>{% endif %}
+{% for fee,name in fees %}
+<article><h3>{{ name }}　{{ "{:,}".format(fee.yen) }}円</h3>
+{% if fee.paid_at %}入金確認済み{% elif not fee.accepted_at %}代表の合意待ち
+{% elif config.LICENSE_OFFERS %}<form method="post">{{ fields('paid','offer',fee.id) }}
+<label><input type="checkbox" name="transfer" value="yes" required> 口座の入金と金額を照合しました</label>
+<button class="secondary outline">入金確認を記録する</button></form>{% else %}未入金{% endif %}</article>
+{% endfor %}
+</section>
+<section class="sheet reading-pane" id="cost">
+<h2>損益分岐点を調べる</h2>
+<p>稼働中の組織 {{ orgs|length }} 件にかかる費用を計算します。成果報酬は運営の売上に含めません。</p>
+<form method="post">{{ fields('budget') }}
+{% for k,label in [('fixed','月の固定費（保守人件費・サーバー等）'),('per_org','1組織あたりの月間原価（API・サポート等）'),('price','1組織あたりの月額案')] %}
+<label>{{ label }}（円）<input type="number" name="{{ k }}" min="{{ 1 if k=='price' else 0 }}" value="{{ budget|attr(k) if budget else '' }}" required></label>
+{% endfor %}
+<button>この月の条件を保存して試算</button></form>
+{% if totals %}
+<dl><dt>試算原価</dt><dd>{{ "{:,}".format(totals.expenses) }}円</dd><dt>同額での必要契約数</dt><dd>{{ totals.break_even ~ ' 組織' if totals.break_even!=none else '単価の見直しが必要です' }}</dd><dt>未回収額を補う追加契約数</dt><dd>{{ totals.remaining ~ ' 組織' if totals.remaining!=none else '1組織追加しても利益が出ません' }}</dd></dl>
+<small>追加契約数は試算した月額案が全額入金される前提です。現在の稼働数を使用するため過去の試算値も変化します。</small>
+{% endif %}
+</section></div>
+{% endblock %}

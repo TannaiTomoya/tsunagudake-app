@@ -14,6 +14,7 @@ from app.services.collection import (
     CollectionNotFound,
     board,
     carry_over,
+    expected_counts,
     issue_token,
     office_for_token,
     parse_month,
@@ -52,6 +53,7 @@ def _page(
             previous=shift_month(month, -1),
             following=following if following <= shift_month(current, 1) else None,
             items=items,
+            expected=expected_counts(office.id, month),
             ready=sum(item.is_ready for item in items),
             received=sum(item.received_count for item in items),
             can_carry=not items and bool(board(office.id, shift_month(month, -1))),
@@ -90,7 +92,14 @@ def office_board(office_id: int) -> ResponseReturnValue:
         if action == "carry":
             carry_over(office.id, user.id, month)
         else:
-            save_item(office.id, user.id, month, request.form.get("client_no"), action)
+            save_item(
+                office.id,
+                user.id,
+                month,
+                request.form.get("client_no"),
+                action,
+                request.form.get("received"),
+            )
     except CollectionNotFound:
         abort(404)
     except CollectionError as exc:

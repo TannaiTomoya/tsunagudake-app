@@ -1,3 +1,5 @@
+import os
+
 import click
 from email_validator import EmailNotValidError, validate_email
 from flask import Flask
@@ -5,11 +7,48 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
-from app.models import Municipality, Role, Talent, User
+from app.models import Invitation, Municipality, Office, OutboxMail, Role, Talent, User
 from app.services.municipalities import allowed
 
 
 def init_cli(app: Flask) -> None:
+    @app.cli.command("verify-live")
+    def verify_live() -> None:
+        """切替時の確認だけを行う。DB は更新せず、メールも送らない。"""
+        issues = []
+        if app.config["APP_ENV"] != "production":
+            issues.append("実務環境を指定してください。")
+        if any(
+            db.session.scalar(select(table.id).where(table.is_demo.is_(True)).limit(1))
+            is not None
+            for table in (Office, User, Invitation, OutboxMail)
+        ):
+            issues.append("発表用データがあります。実務用の別DBを確認してください。")
+        if not db.session.scalar(
+            select(User.id).where(
+                User.role == Role.ADMIN,
+                User.is_active.is_(True),
+                User.is_demo.is_(False),
+            )
+        ):
+            issues.append("運営アカウントを準備してください。")
+        if not db.session.scalar(
+            select(Municipality.id).where(~Municipality.code.startswith("9"))
+        ):
+            issues.append("市区町村一覧を同期してください。")
+        if not all(
+            os.environ.get(name)
+            for name in ("SMTP_HOST", "SMTP_FROM", "SMTP_USERNAME", "SMTP_PASSWORD")
+        ):
+            issues.append("メール送信設定を確認してください。")
+        if not app.config["PUBLIC_CONTACT"]:
+            issues.append("運営の公開連絡先を設定してください。")
+        if issues:
+            raise click.ClickException(" ".join(issues))
+        click.echo(
+            "初期設定を確認しました。招待の実送信・二段階認証は別途確認してください。"
+        )
+
     @app.cli.command("create-user")
     @click.option("--email", prompt="メールアドレス")
     @click.option("--display-name", prompt="表示名")
@@ -108,50 +147,6 @@ def init_cli(app: Flask) -> None:
             raise click.ClickException(
                 "台帳の不一致（運営に知らせました）: " + "、".join(result.problems)
             )
-
-    def run_demo(*, reset: bool) -> None:
-        from sqlalchemy.exc import SQLAlchemyError
-
-        from app.services.demo import (
-            DemoError,
-            clear_demo,
-            demo_allowed,
-            demo_password,
-            seed_demo,
-        )
-
-        if not demo_allowed():
-            raise click.ClickException(
-                "デモ操作は demo・development 環境で実行してください。"
-            )
-        try:
-            password = demo_password()
-            if reset:
-                clear_demo()
-            created = seed_demo(password)
-            db.session.commit()
-        except DemoError as exc:
-            db.session.rollback()
-            raise click.ClickException(str(exc)) from None
-        except SQLAlchemyError:
-            db.session.rollback()
-            raise click.ClickException(
-                "デモを保存できませんでした。既存のデータとマイグレーションをご確認ください。"
-            ) from None
-        click.echo(
-            "デモを用意しました。" if created else "デモはすでに用意されています。"
-        )
-
-    @app.cli.command("seed-demo")
-    def seed_demo_command() -> None:
-        run_demo(reset=False)
-
-    @app.cli.command("reset-demo")
-    @click.option("--yes", is_flag=True, help="既存のデモデータを初期化します。")
-    def reset_demo_command(yes: bool) -> None:
-        if not yes:
-            raise click.ClickException("デモの初期化には --yes を指定してください。")
-        run_demo(reset=True)
 
     @app.cli.command("sync-municipalities")
     def sync_municipalities() -> None:

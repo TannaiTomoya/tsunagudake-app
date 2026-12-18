@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "aix/forms.html" import fields,select_field %}
+{% block title %}2週間の改善記録{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">{{ office.name }}</p><h1>2週間の改善記録</h1>
+<p>同じ資料で従来の手順と新しい手順を比較します。試行の数字は成果報酬に加算されません。</p></div></div>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<div class="screen-columns work-first aix-panels">
+<section class="decision-pane sheet">
+<h2>試行中・終了した記録</h2>
+{% for report in trials %}
+{% set t=report.trial %}
+{% set s=report.stats %}
+<article>
+  <h3>{{ tasks[t.task] }}　<small>{{ methods[t.method] }} ／ {{ problems[t.bottleneck] }}</small></h3>
+  <p>{{ t.started }} 〜 {{ report.until }}　{{ '伴走 ' ~ t.engagement_id ~ ' と共有' if t.engagement_id else '組織内のみ' }}</p>
+  <p><strong>{{ decisions[t.decision] ~ '（' ~ t.decided_on ~ '）' if t.decision else s.recommendation }}</strong>　比較 {{ s.count }} 件</p>
+  {% if report.rows %}
+  <dl><dt>事務の短縮</dt><dd>{{ s.saved }}分</dd><dt>全員の短縮</dt><dd>{{ s.total_saved }}分</dd>
+  <dt>再入力の削減</dt><dd>{{ s.fewer_fields }}欄</dd><dt>誤確定・重複</dt><dd>{{ s.errors }}件・{{ s.duplicates }}件</dd></dl>
+  <details><summary>1件ずつ見る</summary><div class="overflow-auto"><table><thead><tr><th>回</th><th>事務（分）</th><th>他（分）</th><th>再入力</th><th>誤り・重複</th></tr></thead><tbody>
+  {% for r in report.rows %}<tr><td>{{ r.sequence }}</td><td>{{ r.old_minutes }} → {{ r.new_minutes }}</td><td>{{ r.old_other }} → {{ r.new_other }}</td><td>{{ r.old_fields }} → {{ r.new_fields }}</td><td>{{ r.errors }}・{{ r.duplicates }}</td></tr>{% endfor %}</tbody></table></div></details>
+  {% endif %}
+  {% if not t.decision %}
+  <details><summary>比較を1件追加する</summary>
+  <p>今回は{{ '従来の手順から' if s.count%2==0 else '新しい手順から' }}試します。未実施の記録は入れません。</p>
+  <form method="post">{{ fields('measure','trial',t.id) }}<input type="hidden" name="sequence" value="{{ s.count+1 }}">
+  <div class="measurement">{% for key,label in metrics.items() %}<label>{{ label }}<input type="number" name="{{ key }}" min="0" max="1440" inputmode="numeric" required></label>{% endfor %}</div>
+  <button>比較結果を保存</button></form></details>
+  {% if owner %}<details><summary>代表が継続を判断する</summary>
+  <form method="post">{{ fields('decide','trial',t.id) }}{{ select_field('decision','判断',decisions) }}
+  <small>判断後は記録を締めます。再試行は新しく作成してください。</small>
+  <button class="secondary outline">判断を確定する</button></form></details>{% endif %}
+  {% endif %}
+</article>
+{% else %}<p>{{ '担当の組織が共有した試行がここに表示されます。' if engagement_id else 'まず、いつもの業務を1件観察します。時間を要した作業を選び、試行を始めてください。' }}</p>{% endfor %}
+</section>
+<section class="reading-pane sheet">
+{% if not engagement_id %}
+<h2>試行を始める</h2>
+<form method="post">{{ fields('create') }}
+{{ select_field('task','対象業務',tasks) }}
+{{ select_field('problem','最も時間がかかったこと',problems) }}
+{{ select_field('method','試行方法',methods) }}
+<label>共有範囲<select name="engagement"><option value="">組織内だけ</option>
+{% for e in engagements %}<option value="{{ e.id }}">伴走 {{ e.id }}（相談 {{ e.need_id }}）の担当者と共有</option>{% endfor %}</select></label>
+<button>2週間の試行を作る</button></form>
+{% endif %}
+<h2>判断の目安</h2>
+<ol><li>まず1件を観察し、今の道具で重複をなくせるか確認します。</li><li>1週目は練習用の書類、2週目は匿名化した同じ資料で、順番を交互にして実測します。</li><li>事務と全員の合計時間がともに減り、誤確定と重複がゼロなら継続の候補です。</li></ol>
+<p>手作業とAIは別々の試行にします。AIの選択は記録用です。外部への送信や支払いは行いません。</p>
+</section></div>
+{% endblock %}

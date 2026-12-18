@@ -83,10 +83,13 @@ def index() -> str:
     folks = db.session.execute(
         select(User, Talent.id)
         .outerjoin(Talent, User.id == Talent.user_id)
+        .where(User.is_demo.is_(False))
         .order_by(User.display_name, User.id)
     ).all()
     offices = db.session.scalars(
-        select(Office).where(Office.is_active.is_(True)).order_by(Office.id)
+        select(Office)
+        .where(Office.is_active.is_(True), Office.is_demo.is_(False))
+        .order_by(Office.id)
     ).all()
     return render_template("admin/index.html", folks=folks, offices=offices)
 
@@ -96,7 +99,7 @@ def _talent_page(talent_id: int, error: str | None = None) -> str:
     if profile is None:
         abort(404)
     user = db.session.get(User, profile.user_id)
-    if user is None:
+    if user is None or user.is_demo:
         abort(404)
     skills = db.session.scalars(
         select(TalentSkill)

@@ -4,7 +4,7 @@
 {% block content %}
 <p class="eyebrow">{{ icon('user-round') }}つなぐだけ</p>
 <h1>ログイン</h1>
-<p>会計事務所・エンジニア・運営、それぞれのホームが開きます。</p>
+<p>会計事務所・企業・エンジニア・運営、それぞれのホームが開きます。</p>
 {% if failed %}<p role="alert">メールアドレスまたはパスワードをご確認ください。</p>{% endif %}
 <form method="post" action="{{ url_for('auth.login') }}">
   {{ form.hidden_tag() }}

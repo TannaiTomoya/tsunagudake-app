@@ -45,6 +45,7 @@ Cursor・Claude Code など、どの AI エージェントもこのファイル�
 - #98 でトップの見出しと説明を「資料回収に、付き合う人をつなぐ」に合わせた。画面の言葉は「候補」で、「マッチング」は使わない（テストで確かめる）。
 - #106 で、反映が成功したときに反映の前の控えを整理する（14日より古いものを消し、新しい順の3つは残す。`deploy/prune_deploy_backups.sh`、runbook §12.3）。本番では未確認。
 - #97 の左から開くメニューと、事務所・エンジニア・運営のホームを整えた。表示済みの一覧を Fuse.js で検索し、Lucide のアイコンを同梱する（02 §8.1）。
+- 実務導入で発表用入口を廃止。利用申込、組織間の件数照合、2週間の試行、運営収支、公開検索ページを追加。旧DBとの分離は docs/aix-launch.md を参照。
 - 1段階ずつ進める。終えたら、この節を書き直す
 
 ## コードの決まり
@@ -88,7 +89,7 @@ Cursor・Claude Code など、どの AI エージェントもこのファイル�
 - 検査（コミットの前に毎回）：`make check`（ruff format --check → ruff check → mypy → pytest）
 - 規則だけ：`uv run pytest tests/rules -q`
 - DB：`uv run flask db migrate -m "…"` → 中身を読む → `uv run flask db upgrade`
-- デモ：`uv run flask seed-demo`／`uv run flask reset-demo --yes`　台帳：`uv run flask verify-ledger`（毎日の検証と控えは `uv run flask anchor-ledger`）　監査記録：`uv run flask prune-audit`（180日たった接続元の印を消す）
+- 切り替え確認：`uv run flask verify-live`　台帳：`uv run flask verify-ledger`（毎日の検証と控えは `uv run flask anchor-ledger`）　監査記録：`uv run flask prune-audit`（180日たった接続元の印を消す）
 - 過去比較（事務所の PC で。何も送らない）：`python tools/kako_hikaku.py 試算表.csv`
 - 市町村：`uv run flask sync-municipalities`（無い行を足すだけ）。一覧の作り直しは `python scripts/build_municipalities.py 総務省の.xlsx`
 - パッケージを足す：`uv add 名前`（開発用は `uv add --dev 名前`）。足す前に 02 §2・§3 を直す

@@ -9,6 +9,8 @@
   <a href="#ideas">{{ icon('clipboard-list') }}今月のメモ</a>
   <a href="#statement">{{ icon('wallet') }}月の明細</a>
   <a href="#terms">{{ icon('handshake') }}合意した条件</a>
+  {% if activity.talent_writer and engagement.status != 'ended' %}<a href="{{ url_for('aix.partner_trials',engagement_id=engagement.id) }}">{{ icon('list-checks') }}改善記録</a>
+  {% elif activity.office_writer %}<a href="{{ url_for('aix.trials',office_id=engagement.office_id) }}">{{ icon('list-checks') }}改善記録</a>{% endif %}
 </nav>
 {% if activity.office_writer or activity.talent_writer %}
 <p><a href="{{ url_for('messages.office_thread', office_id=engagement.office_id, engagement_id=engagement.id) if activity.office_writer else url_for('messages.talent_thread', engagement_id=engagement.id) }}">メッセージ{% if unread_messages %}（未読 {{ unread_messages }}通）{% endif %}</a></p>

@@ -1,4 +1,4 @@
-from flask import Flask, Response, render_template, request
+from flask import Flask, Response, abort, render_template, request
 from werkzeug.exceptions import HTTPException, SecurityError
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -10,6 +10,15 @@ def init_security(app: Flask) -> None:
             app.wsgi_app, x_for=1, x_proto=1, x_host=0
         )
 
+    @app.before_request
+    def retire_presentation() -> None:
+        # 移行前の環境では実データや新規登録を受け付けない。
+        if app.config["APP_ENV"] == "demo" and request.blueprint not in (
+            "public",
+            None,
+        ):
+            abort(404)
+
     @app.after_request
     def add_headers(response: Response) -> Response:
         response.headers["Content-Security-Policy"] = (
@@ -17,6 +26,14 @@ def init_security(app: Flask) -> None:
         )
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "same-origin"
+        if (
+            request.blueprint != "public"
+            and request.endpoint != "static"
+            or request.endpoint == "public.healthz"
+            or response.status_code >= 400
+        ):
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
+            response.headers["Cache-Control"] = "no-store"
         if request.is_secure:
             response.headers["Strict-Transport-Security"] = "max-age=31536000"
         return response

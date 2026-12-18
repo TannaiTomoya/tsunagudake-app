@@ -53,9 +53,9 @@ FAQS: tuple[Faq, ...] = (
     ),
     Faq(
         "example",
-        "試算例の32,000円は、どう計算しましたか",
-        "時給4,000円 × 20時間 × 40% です。数字は架空の例です。",
-        ("32,000", "32000", "試算", "例の数字"),
+        "見込みと確定額はどう違いますか",
+        "見込みは相談時の目安です。実際の料金は事務所が確かめた時間で計算します。",
+        ("見込み", "確定額", "試算"),
     ),
     Faq(
         "cap",
@@ -134,7 +134,7 @@ FAQS: tuple[Faq, ...] = (
     Faq(
         "operator",
         "運営は、どこでお金を得ていますか",
-        "今は取っていません。道具の月額か、自治体からの委託かを確かめています。",
+        "紹介料と仲介手数料は0円です。システムの月額利用料は代表が別に合意した月だけです。",
         ("運営", "手数料", "取り分", "儲", "収益", "稼"),
     ),
     Faq(
@@ -210,12 +210,6 @@ FAQS: tuple[Faq, ...] = (
         ("伏せ", "表示しません", "少ないため", "5件"),
     ),
     Faq(
-        "demo",
-        "デモの数字は、本物ですか",
-        "すべて架空です。名前も数字も、発表用に作ったものです。",
-        ("デモ", "架空", "本物"),
-    ),
-    Faq(
         "masu",
         "あなたは、だれですか",
         "案内役のマスです。帳簿の升目から来ました。用意した答えの中からお答えします。",
@@ -228,7 +222,6 @@ DEFAULT_KEYS = ("what", "zero", "tax")
 SCREEN_KEYS: dict[str, tuple[str, ...]] = {
     "public.index": ("what", "zero", "tax"),
     "public.how": ("fee", "operator", "score"),
-    "demo.enter": ("demo", "what", "zero"),
     "auth.office_home": ("write", "who", "zero"),
     "needs.new": ("need_example", "need_hours", "names"),
     "needs.edit": ("write", "names", "blocked"),
@@ -282,7 +275,7 @@ TOPICS: tuple[Topic, ...] = (
     Topic(
         "ledger",
         "台帳と安全",
-        ("ledger", "data", "region", "masked", "demo", "masu"),
+        ("ledger", "data", "region", "masked", "masu"),
     ),
 )
 TOPIC_BY_KEY = {topic.key: topic for topic in TOPICS}

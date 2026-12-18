@@ -11,7 +11,7 @@
 </div>
 <div class="metrics">
   <div data-preset="">{{ metric('users', 'アカウント', folks|length, '人', '#accounts') }}</div>
-  {{ metric('building-2', '事務所', offices|length, '件', '#offices') }}
+  {{ metric('building-2', '登録組織', offices|length, '件', '#offices') }}
   <div data-preset="active" data-preset-role="tsunagite">{{ metric('laptop', '利用中のエンジニア', folks|selectattr('0.is_active')|selectattr('0.role','equalto','tsunagite')|list|length, '人', '#accounts') }}</div>
 </div>
 <div class="desk">
@@ -44,15 +44,16 @@
 <div>
   <section class="sheet">
     <h2>運営の業務</h2>
+    <div class="quick-list">{{ shortcut(url_for('aix.operations'),'calculator','利用申込と運営収支') }}</div>
     <div class="quick-list">
       {{ shortcut(url_for('admin.ledger'), 'shield-check', '境界線台帳を検証する') }}
       {{ shortcut(url_for('admin.mail'), 'mail', 'メールの記録') }}
     </div>
   </section>
   <section class="sheet" id="offices">
-    <h2>事務所</h2>
+    <h2>登録組織</h2>
     <div class="quick-list">
-      {% for office in offices %}{{ shortcut(url_for('auth.office_home', office_id=office.id), 'building-2', office.name) }}
+      {% for office in offices %}{{ shortcut(url_for('auth.office_home', office_id=office.id), 'building-2', ('企業　' if office.is_business else '') ~ office.name) }}
       {% else %}<p>事務所はありません。</p>{% endfor %}
     </div>
   </section>
