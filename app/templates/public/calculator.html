@@ -1,0 +1,25 @@
+<fieldset data-estimate-form class="fee-tool" aria-label="月の料金の試算" hidden>
+  <div class="fee-inputs">
+    <label>月の削減（時間）
+      <input type="number" inputmode="numeric" min="0" max="99999" step="1" name="estimate_hours" id="reduced-hours" value="10" required>
+    </label>
+    <label>時給（円）
+      <input type="number" inputmode="numeric" min="0" max="1000000" step="1" name="hourly" id="hourly-rate" value="4000" required>
+    </label>
+    <label>料金の割合（%）
+      <input type="number" inputmode="numeric" min="1" max="49" step="1" name="share_percent" id="fee-percent" value="40" required>
+      <small>1〜49の整数で入力</small>
+    </label>
+    <label>月の上限（円）
+      <input type="number" inputmode="numeric" min="0" max="99999999999" step="1" name="cap_yen" id="fee-cap" placeholder="上限なし">
+      <small>空欄は上限なし<br>0なら0円</small>
+    </label>
+  </div>
+  <div class="estimate-preview">
+    <strong>月の料金の目安</strong>
+    <output for="reduced-hours hourly-rate fee-percent fee-cap" aria-live="polite"></output>
+    <span class="fee-formula"></span>
+    <p>初期値は試算用の例です。入力した数字は送信・保存されません。</p>
+  </div>
+</fieldset>
+<noscript><p>試算例です。月10時間減った場合、時給4,000円、割合40%、上限なしなら月16,000円です。</p></noscript>

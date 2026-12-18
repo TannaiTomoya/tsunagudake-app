@@ -1,11 +1,26 @@
 {% extends "base.html" %}
 {% block title %}しくみ{% endblock %}
+{% block layout %}page use-guide{% endblock %}
 {% block content %}
 <h1>サービスのしくみ</h1>
-<h2 id="translation">困りごとの翻訳</h2>
+<nav class="topic-links" aria-label="知りたいこと">
+  <a href="#translation">{{ icon('file-text') }}相談の書き方</a>
+  <a href="#matching">{{ icon('users') }}候補の選び方</a>
+  <a href="#trial">{{ icon('calendar-days') }}2週間の進め方</a>
+  <a href="#fees">{{ icon('calculator') }}料金の試算</a>
+</nav>
+<div class="guide-sections">
+<section id="translation">
+<h2>困りごとを伝える</h2>
+<p>「毎月、顧問先に資料を何度もお願いしている」のように、作業を一つ書きます。顧問先の名前や金額は書かないでください。</p>
+<details class="reference"><summary>困りごとの翻訳と公開できる範囲</summary>
 <p>事務所が困りごとを書くと、資料回収などの業務の型と、つなぎ手に頼める作業が分かります。型が決まらないときは事務所で選べます。</p>
 <p>税務代理・税務書類の作成・税務相談にあたる可能性があるときは公開を止めます。どの言葉で判断したかを画面で確かめられます。</p>
-<h2 id="matching">候補の必須条件</h2>
+</details></section>
+<section id="matching">
+<h2>エンジニアの候補を選ぶ</h2>
+<p>会計ソフトや業務の経験、通える曜日などから、最大3人の候補を理由と一緒に表示します。担当を決めるのは事務所の代表です。</p>
+<details class="reference" open><summary>候補の必須条件</summary>
 <ul>
   <li>研修用資料で確認の一文を書く翻訳課題に合格し、運営が確認しています。</li>
   <li>守秘の誓約と研修がどちらも有効です。</li>
@@ -15,7 +30,8 @@
   <li>候補への掲載を許可しており、利用が停止されていません。</li>
   <li>この困りごとの声かけをまだ断っていません。</li>
 </ul>
-<h2>候補の点数</h2>
+</details>
+<details class="reference"><summary>候補の点数と配点表</summary>
 <p>道具と得意な業務は伴走先の事務所が確認します。自己申告の段階では0点です。</p>
 <div class="overflow-auto" role="region" aria-label="候補の配点表" tabindex="0"><table>
   <thead><tr><th scope="col">項目</th><th scope="col">点数</th></tr></thead>
@@ -30,12 +46,30 @@
 </table></div>
 <p>候補の表では、理由ごとに何点かを表示します。合計が、その人の点数です。</p>
 <p>高得点の順に最大3人を表示します。点数だけで自動で決まることはありません。同点なら移動時間が短い人、次に確認済みの訪問が多い人、最後に先に登録された人を優先します。声をかける人は事務所の代表が選びます。</p>
-<h2 id="fees">料金</h2>
+</details></section>
+<section id="trial">
+<h2>2週間の進め方</h2>
+<ol class="trial-steps">
+  <li><strong>開始前</strong>資料集めなどの作業を一つ選び、今かかっている時間と、エンジニアに頼む範囲を確認します。</li>
+  <li><strong>1週目</strong>今の会計ソフトを使いながら手順を一つ変えます。うまくいかないときの戻し方も決めます。</li>
+  <li><strong>2週目</strong>経理担当と周囲の人の合計時間、やり直した回数を比べます。担当者だけで続けられるか確認します。</li>
+</ol>
+<p>作業が増えたり、入力の間違いが起きたりしたら、元の手順に戻します。試した結果をもとに、続けるかを当事者で決めます。</p>
+</section>
+<section id="fees">
+<h2>料金を試算する</h2>
+<p>月に減る時間と時給を変えて、事務所からエンジニアに支払う金額を確認できます。</p>
+{% include "public/calculator.html" %}
 <p>事務所が確かめた「減った時間」に、合意した時給を掛けた額が月の価値です。その価値に、あらかじめ決めた料金の割合（50%未満）を掛けます。1円未満は切り捨てます。月の上限を決めた場合は、その額までです。減らなければ0円です。</p>
 {% with money_example=false %}{% include "public/money_flow.html" %}{% endwith %}
-<h2>合意してもしないこと</h2>
+</section>
+<section><h2>合意してもしないこと</h2>
 <ul class="boundary-list">{% for item in boundaries %}<li>{{ item }}</li>{% endfor %}</ul>
 <p>合意した条件と「しないこと」は、書き換えられない境界線台帳に残ります。</p>
-<h2 id="sources">出典</h2>
+</section>
+<section id="sources"><h2>出典</h2>
 <p>市町村の一覧は、「都道府県コード及び市区町村コード」（総務省）（<a href="https://www.soumu.go.jp/denshijiti/code.html" rel="noopener noreferrer">https://www.soumu.go.jp/denshijiti/code.html</a>）を加工して作成しました（令和6年1月1日更新の一覧を、2026年11月20日に利用）。</p>
+</section>
+</div>
+<a href="{{ url_for('public.index', _anchor='roles') }}">立場別の使い方に戻る</a>
 {% endblock %}

@@ -1,0 +1,61 @@
+/* 担当ホーム。見出しと主操作をまとめ、よく使う業務を一覧より先に置く。 */
+.home-intro,
+.home-tasks {
+  padding-inline: clamp(1rem, 2.5vw, 2rem);
+  border: 1px solid var(--border);
+}
+
+.home-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding-block: clamp(1.15rem, 2.3vw, 1.75rem);
+  margin-bottom: 1.25rem;
+  background: linear-gradient(105deg, var(--rail), var(--tint));
+}
+.home-intro:has(+ .home-tasks) {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+.home-intro > div { flex: 1 1 24rem; min-width: 0; }
+.home-intro .eyebrow { margin-bottom: .45rem; }
+.home-intro .eyebrow::before { display: none; }
+.home-intro h1 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: .5rem; }
+.home-intro p:last-child { color: var(--muted); }
+.home-intro .action { min-height: 50px; font-size: 1rem; }
+
+.home-tasks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1.5rem;
+  background: var(--surface);
+  padding: 0;
+}
+.home-tasks a {
+  display: flex;
+  gap: .65rem;
+  align-items: center;
+  min-height: 4.25rem;
+  padding: .75rem clamp(.75rem, 1.8vw, 1.4rem);
+  text-decoration: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.home-tasks a + a { border-inline-start: 1px solid var(--border); }
+.home-tasks .icon:first-child { color: var(--action); width: 1.35rem; height: 1.35rem; }
+.home-tasks .icon:last-child { color: var(--muted); margin-left: auto; }
+.home-tasks a:is(:hover, :focus-visible) {
+  background: var(--rail);
+  color: var(--action-hover);
+}
+@media (max-width: 900px) {
+  .home-tasks { grid-template-columns: minmax(0, 1fr); margin-bottom: 1rem; }
+  .home-tasks a { padding: .7rem 1rem; min-height: 3.25rem; }
+  .home-tasks a + a { border-inline-start: 0; border-top: 1px solid var(--border); }
+}
+@media (max-width: 767px) {
+  .home-intro .action { width: 100%; padding-inline: .5rem; }
+}

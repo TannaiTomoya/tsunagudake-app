@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 432" fill="none">
+  <title>会計担当者とエンジニアが一緒に、パソコンで資料の集め方を考える様子</title>
+  <!-- 窓から見える街と、資料のやりとり -->
+  <path fill="#e2f6f0" d="M72 374C39 294 28 170 119 111c71-46 104-14 170-52 131-75 339 9 333 172-2 64-41 127-74 143Z"/>
+  <path fill="#cfebe6" d="M62 362v-98h46V236h43v39h185v-80h33v-25h17v25h39v85h85v-44h56v34h46v92Z"/>
+  <path stroke="#fff" stroke-width="7" stroke-dasharray="6 8" d="M80 286v60m14-60v60m435-98v70m18-70v70M355 210v25m15-25v25m15-25v25"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#359889" stroke-width="2" stroke-dasharray="5 8" d="M75 167C21 48 220 12 252 67s77 68 112 15c49-70 190-73 210 20"/>
+    <g transform="translate(66 70) rotate(-10)" stroke="#183d48" stroke-width="2.5">
+      <path fill="#ffd26a" d="M0 5q0-6 6-6h25l11 12h43q5 0 5 6v48H0Z"/>
+      <path fill="#fff" d="M10 16h69v44H10Z"/>
+      <path fill="#ffe194" d="M-5 30q-1-6 5-6h78q6 0 7 6l5 35H1Z"/>
+      <path d="M11 37h21" stroke-width="4"/>
+    </g>
+    <g transform="translate(254 47) rotate(6)" stroke="#163d49" stroke-width="2.5">
+      <path d="M0 4q0-4 4-4h48l22 21v70q0 5-5 5H4q-4 0-4-5Z" fill="#fff"/>
+      <path d="M52 0v18q0 4 4 4h18M15 24h21m-21 14h43m-43 14h43m-43 14h24"/>
+      <circle fill="#0b9b80" cx="68" cy="81" r="24"/>
+      <path stroke="#fff" stroke-width="5" d="m57 81 8 8 15-17"/>
+    </g>
+    <g transform="translate(505 51)" stroke="#163d49" stroke-width="2.6">
+      <path fill="#fefefe" d="M5 0h73q8 0 8 9v40q0 9-8 9H40L22 73V58H5q-8 0-8-9V9q0-9 8-9Z"/>
+      <path d="M18 21h46M18 36h28" stroke="#188f80" stroke-width="5"/>
+    </g>
+    <path stroke="#188678" stroke-width="3" d="M188 27v21m-10-10h20m393 123h22m-11-11v22M32 210h16m-8-8v16"/>
+    <path fill="#ffc248" d="M370 116q3-15 14-17-11-2-14-17-2 15-14 17 12 2 14 17M214 90q2-12 11-14-9-1-11-14-2 12-11 14 10 2 11 14"/>
+    <g stroke="#142f3e" stroke-width="2.8">
+      <!-- 左、書類を確認する人 -->
+      <path fill="#183545" d="M122 211c-9-47-2-93 43-104 44-10 73 13 73 56l6 48c1 16 10 23 6 34-16 24-125 26-149-3 12-6 21-15 21-31Z"/>
+      <path stroke="#406071" d="M131 167q-3-30 25-45m-25 89q-1 17-9 23"/>
+      <path fill="#fff4e8" d="m163 195-3 36-30 18 60 63 34-69-26-12 2-31Z"/>
+      <path fill="#f0b199" stroke="none" d="m167 207 31-4-1 24q-20 0-30-20"/>
+      <path fill="#fff4e8" d="M151 173c-18-7-19 18 1 22 6 19 29 29 45 26 23-4 33-29 30-61-12-3-28-15-36-29-7 17-22 33-40 42Z"/>
+      <path d="M143 181q6 0 7 6m21-26q6-5 12-2m19-4q6-3 12 1m-17 19 4 10-5 1m-9 10q10 6 17-1" stroke-width="2.3"/>
+      <path d="M178 174v4m30-6v4" stroke-width="5"/>
+      <path d="m166 185 7-1m41-3h5" stroke="#f6ac94" stroke-width="5"/>
+      <circle cx="150" cy="196" r="5" fill="#ffcd61" stroke-width="2"/>
+      <path fill="#fdfefa" d="m147 231 13-9 28 20 11-17 19 14 9 118-77 7Z"/>
+      <path fill="#25aa96" d="M154 222c-19 4-56 15-67 35L55 358q-5 20 15 22h192l-1-59-16-64q-5-16-36-26l-12 78Z"/>
+      <path fill="#70d2bd" d="m154 222-29 28 26 10-12 12 59 47ZM208 230l19 21-11 7 7 12-26 49Z"/>
+      <path d="m161 224 14 33 12-15 14 13 1-25m-14 12 7 55M106 277l21 48" stroke-width="2.4"/>
+      <path fill="#098877" stroke="none" d="m106 286 12 35-25 12Z"/>
+      <!-- 右、眼鏡のエンジニア -->
+      <path fill="#24475d" d="M408 249c12-18 60-31 76-30l55 20q22 8 30 41l26 83-124 16-81-27Z"/>
+      <path fill="#fdfefb" d="m440 227 21 10 34-15-18 144-68-2Z"/>
+      <path fill="#fff2e3" d="m452 196-3 32-12 6q9 20 34 14l23-19-9-9-2-37Z"/>
+      <path fill="#efb59f" stroke="none" d="m451 221 4-20 23-6q-6 23-27 35Z"/>
+      <path fill="#142f3e" d="M411 162c-12-8-15-27-5-40q-9 0-15-9c18 0 20-28 63-29 21-1 32 6 39 16q22-1 27 25 5 27-27 78l-16-11-49-20Z"/>
+      <path d="M414 118q22-25 48-23m29 17q19 4 17 24" stroke="#406071"/>
+      <path fill="#fff2e3" d="M443 122q-8 16-31 24c-10 37 1 72 26 76q23 3 42-26c17 0 23-25 10-27q-5-1-10 6l-4-25q-22-5-33-28Z"/>
+      <path d="m482 185 6-7m-53-4-6 10 5 2m-6 10q13 9 21-2m-33-41 9-2m20 1 12 3" stroke-width="2.2"/>
+      <path d="M421 167v4m31-1v4" stroke-width="4.7"/>
+      <g transform="rotate(5 440 168)" stroke-width="2.5">
+        <rect x="404" y="159" width="28" height="21" rx="8"/><rect x="441" y="159" width="28" height="21" rx="8"/>
+        <path d="M432 166q4-4 9 0m28-3 10-3"/>
+      </g>
+      <path fill="#355e78" d="m449 218-26 12-26 31 13 7-13 9 14 64Zm39-8-62 143 75-83-14-13 22-3Z"/>
+      <path d="m537 274-11 43"/>
+      <path fill="#fff2e3" d="M541 334q-13 9-28 8l-58-6-18-11q-8-5-15-2l-29 13 2 27h42l15-6 63 14 34-4Z"/>
+      <path d="m412 352 22-10m-8 15 17-9" stroke-width="2.2"/>
+      <path fill="#fff" d="m463 332 19 2-4 37-21-4Z"/>
+      <path fill="#24475d" d="m558 258 39 94q6 20-12 26l-113-5 8-45 63-3-11-30"/>
+      <path stroke="#82adbf" d="m548 286 15 34-14 1"/>
+      <circle cx="494" cy="362" r="3" fill="#c1dfe5" stroke="none"/>
+      <!-- デスク -->
+      <path fill="#fff" d="M31 375h605l-14 24H43Z"/>
+      <path stroke="#97b9bc" d="M88 385h474"/>
+      <path fill="#fff4e8" d="M151 340h43l22-17q6-4 12-2l23 7 13 26-34 4-21-1-47 14Z"/>
+      <path fill="#fff" d="m151 333 22-2 7 43h-28Z"/>
+      <path fill="#25aa96" d="m93 285-32 58q-15 31 12 34l86-1-5-49-45 1 8-20"/>
+      <path d="m87 329 22-1m103 12 12-8 17 3m-23 14 8-9h17" stroke-width="2.2"/>
+      <path fill="#f8fcfc" d="M176 367h258v7q0 7-10 7H188q-12 0-12-14Z"/>
+      <path fill="#d7e8eb" d="M250 367 218 257q-2-8 7-8h184q9 0 11 8l30 107q1 4-6 4Z"/>
+      <path fill="#a0c3ca" d="M252 368h184l-32-113q-1-6-9-6h14q9 0 11 8l30 107q1 4-6 4Z" stroke-width="2"/>
+      <path d="m315 303 11-7m6 19 11-7" stroke="#fff" stroke-width="9"/>
+      <path d="m323 309 12-7" stroke="#fff" stroke-width="6"/>
+      <!-- 左手前のファイルと右手前の鉢 -->
+      <path fill="#55bca4" d="M17 358h95q-8 10 0 21H17q-14-7 0-21Z"/>
+      <path fill="#fff" d="M24 358h88q-8 10 0 21H24Z"/>
+      <path fill="#ffce65" d="M37 338h89q-7 11 0 20H37q-12-10 0-20Z"/>
+      <path fill="#fff" d="M45 338h81q-7 11 0 20H45Z"/>
+      <path fill="#72c8ae" d="M607 341q-47-8-42-46 34 4 42 46Z"/>
+      <path fill="#0b947a" d="M605 340q-7-61 20-82 20 37-20 82Z"/>
+      <path fill="#96d6a7" d="M611 340q14-41 43-36 0 33-43 36Z"/>
+      <path stroke-width="2.1" d="m609 341 12-56m-19 52-22-25m33 26 24-22"/>
+      <path fill="#fff" d="M577 337h61l-8 45h-45Z"/>
+      <path fill="#f9cd66" d="M574 337h67v10h-67Z"/>
+    </g>
+  </g>
+</svg>

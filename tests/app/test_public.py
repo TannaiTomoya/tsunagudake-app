@@ -47,12 +47,14 @@ def test_home_uses_local_styles(client: FlaskClient) -> None:
     response = client.get("/")
     assert response.status_code == 200
     plain = response.get_data(as_text=True).replace("<wbr>", "")
-    assert "資料回収に、付き合う人をつなぐ" in plain
+    assert "経理の手間を、" in plain and "エンジニアと減らす。" in plain
     # 何をするか・事務所がすること・料金と信頼を、トップで読める（#98）。
     for phrase in (
-        "週1回通う会計とITがわかる人",
-        "回るまで付き合います。",
-        "事務所は困りごとを書き、候補から選び、減った時間を確かめるだけ。",
+        "今の会計ソフトを使いながら",
+        "地域のエンジニアが週に一度",
+        "困りごとを書く",
+        "エンジニアを選ぶ",
+        "効果を確かめる",
         "減らなければ0円。",
         "合意は台帳に残ります。",
     ):
@@ -165,3 +167,49 @@ def test_t31_public_menu_works_without_scripts_and_assets_are_local(
     ):
         assert client.get(f"/static/{path}").status_code == 200
     assert "fuse.basic.min.js" not in html
+
+
+def test_t79_preparation_offers_public_actions_only(client: FlaskClient) -> None:
+    client.application.config.update(APP_ENV="demo", PUBLIC_SIGNUP=True)
+    home = client.get("/").text
+    assert 'href="#roles"' in home and 'id="roles"' in home
+    assert 'href="/#availability"' in home and 'id="availability"' in home
+    for slug in ("accounting", "business", "engineers"):
+        path = f"/services/{slug}"
+        assert f'href="{path}"' in home
+        page = client.get(path).text
+        assert f'href="{path}" aria-current="page"' in page
+        anchor = "matching" if slug == "engineers" else "trial"
+        assert f'href="/how#{anchor}"' in page
+        for body in (home, page):
+            assert 'href="/how#fees"' in body
+            assert 'href="/login"' not in body and 'href="/start' not in body
+
+
+@pytest.mark.parametrize("signup", [True, False])
+def test_t79_public_next_step(client: FlaskClient, signup: bool) -> None:
+    client.application.config.update(PUBLIC_SIGNUP=signup)
+    for slug, kind in (
+        ("accounting", "office"),
+        ("business", "business"),
+        ("engineers", "engineer"),
+    ):
+        page = client.get(f"/services/{slug}").text.split('class="next-step"', 1)[1]
+        if signup:
+            assert f'href="/start?kind={kind}"' in page
+        else:
+            assert "招待制" in page and 'href="/login"' in page
+            assert "/start" not in page
+
+
+def test_t79_fee_calculator_has_no_submission(client: FlaskClient) -> None:
+    page = client.get("/how").text
+    assert "/static/js/documents.js" in page
+    for target in ("translation", "matching", "trial", "fees"):
+        assert f'id="{target}"' in page
+    fees = page.split('id="fees"', 1)[1].split("</section>", 1)[0]
+    assert "<form" not in fees and "<fieldset data-estimate-form" in fees
+    for field in ("estimate_hours", "hourly", "share_percent", "cap_yen"):
+        assert f'name="{field}"' in fees
+    assert 'aria-live="polite"' in fees
+    assert "<noscript>" in fees and "月16,000円" in fees

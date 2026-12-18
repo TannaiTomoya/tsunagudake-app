@@ -1,10 +1,94 @@
-/* 案内役マスへの質問。色と文字は theme.css の変数だけを使う。 */
-.guide-ask { margin-top: .6rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+/* 画面の端で開閉し、最後のリンクまでボタンの上にスクロールできるようにする。 */
+@media screen {
+  .with-guide .shell { scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .with-guide .legal-links { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+}
+.with-guide .guide-dock {
+  --masu-size: 42px;
+  --guide-edge: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --guide-bottom: max(16px, env(safe-area-inset-bottom));
+  position: fixed;
+  right: var(--guide-edge);
+  bottom: var(--guide-bottom);
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.with-guide .guide-dock[data-side="left"] { left: var(--guide-edge); right: auto; }
+.guide-dock .masu-guide,
+.guide-dock[data-side="left"] .masu-guide[open] {
+  position: relative;
+  width: max-content;
+  padding: 0;
+}
+.guide-dock .masu-guide[open]::after { display: none; }
+.guide-dock .masu-guide > summary {
+  position: relative;
+  min-width: 7.5rem;
+  padding: 4px 10px;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--text) 12%, transparent);
+}
+.guide-dock .masu-guide > summary:hover { border-color: var(--action); }
+.guide-dock .masu { filter: none; }
+.guide-collapse { display: none; min-width: 5em; text-align: center; color: var(--action); font-size: .9rem; font-weight: 700; }
+.masu-guide[open] .guide-collapse { display: inline; }
+.guide-dock[data-side="left"] .guide-collapse { order: 2; }
+.masu-guide .guide-bubble {
+  position: absolute;
+  bottom: calc(100% + .6rem);
+  right: 0;
+  width: min(26rem, calc(100vw - 2 * var(--guide-edge)));
+  max-height: 72vh;
+  max-height: min(38rem, calc(100dvh - var(--guide-bottom) - 5rem - env(safe-area-inset-top)));
+  padding: .9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  box-shadow: 0 6px 32px color-mix(in srgb, var(--text) 15%, transparent);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.guide-dock[data-side="left"] .guide-bubble { right: auto; left: 0; }
+.guide-bubble .guide-controls :is(button, select) { min-height: 44px; }
+.guide-controls .guide-voice select { max-width: 100%; font-size: 1rem; }
+.guide-bubble .guide-heading { font-size: 1rem; }
+.guide-bubble .guide-heading strong { color: var(--text); }
+.guide-bubble > p { margin-block: .6rem; }
+
+/* 片手で操作する幅では、閉じている案内役が本文や操作を隠す範囲を小さくする。 */
+@media (max-width: 767px) {
+  .guide-dock .masu-guide:not([open]) > summary {
+    min-width: 0;
+    padding: 4px;
+  }
+  .guide-dock .guide-label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .guide-dock .masu-guide:not([open]) > summary::before {
+    content: "?" / "";
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    z-index: 1;
+    padding: 0 .35rem;
+    font-weight: 700;
+    font-size: .85rem;
+    color: var(--surface);
+    background: var(--action);
+  }
+}
+
+/* 案内役マスへの質問。 */
+.guide-ask { margin: .6rem 0 0; padding-top: .5rem; border-top: 1px solid var(--border); }
 .guide-ask > summary {
-  display: inline-flex;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  min-height: 40px;
-  padding: 0 .2rem;
+  min-height: 44px;
+  padding: 0 .75rem;
+  background: var(--tint);
   color: var(--action);
   font-size: .9rem;
   font-weight: 700;
@@ -12,8 +96,23 @@
   list-style: none;
 }
 .guide-ask > summary::-webkit-details-marker { display: none; }
-.guide-ask > summary::after { content: none; }
-.guide-ask[open] > summary { color: var(--muted); }
+.guide-ask > summary::after { content: ""; background-image: var(--pico-icon-chevron); }
+.guide-ask[open] > summary { color: var(--action); }
+.guide-ask > p { font-size: .9rem; color: var(--muted); }
+.guide-faq { margin: 0; border-top: 1px solid var(--border); }
+.guide-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  min-height: 44px;
+  padding-block: .55rem;
+  font-size: .94rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.guide-faq summary::after { flex: none; }
+.guide-faq p { margin-bottom: .9rem; }
 .guide-ask-form { margin: .4rem 0 0; }
 .guide-ask-choices { display: grid; gap: .4rem; margin-bottom: .7rem; }
 .guide-ask-choices input { display: none; }
@@ -44,4 +143,3 @@
 .guide-asked { color: var(--muted); }
 .guide-reply { padding: 1rem; border: 1px solid var(--line); border-inline-start: 3px double var(--muted); background: var(--surface); }
 .guide-ask-page { max-width: 36rem; }
-.masu-guide .guide-bubble:has(.guide-ask[open]) { max-height: 62vh; max-height: 62dvh; }

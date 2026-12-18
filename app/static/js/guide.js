@@ -32,6 +32,7 @@ function enableGuide() {
   let current = 0;
   let currentText = "";
   let answerMood = null;
+  let pendingAnswer = null;
   let waiting = false;
   const answerLine = document.createElement("p");
   answerLine.className = "guide-answer";
@@ -137,6 +138,11 @@ function enableGuide() {
   // 質問への答えを話す。mood は "worried"（答えが無い）か null。
   function say(text, mood = null) {
     waiting = false;
+    // 返答を待つ間に閉じたときは、本人がもう一度開くまで読み上げない。
+    if (!guide.open) {
+      pendingAnswer = { text, mood };
+      return;
+    }
     answerMood = mood;
     lines.forEach(line => { line.hidden = true; });
     answerLine.textContent = text;
@@ -340,12 +346,25 @@ function enableGuide() {
     button.addEventListener("click", event => {
       event.preventDefault();
       if (stroked && event.detail) { stroked = false; return; }
-      if (!guide.open) guideOpener = button;
+      if (guide.open && button === trigger) {
+        dismiss();
+        return;
+      }
+      if (!guide.open) {
+        guideOpener = button;
+        guide.querySelector(".guide-bubble").scrollTop = 0;
+      }
       if (tones.has(voiceSelect.value)) tones.unlock();
       wake();
       makeContact();
       if (!event.detail) spring(svg, "release");
-      advance();
+      if (pendingAnswer) {
+        guide.open = true;
+        say(pendingAnswer.text, pendingAnswer.mood);
+        pendingAnswer = null;
+      } else {
+        advance();
+      }
       if (button === hero) trigger.focus({ preventScroll: true });
     });
   }
@@ -398,7 +417,6 @@ function enableGuide() {
   } catch { /* The static expression also conveys success. */ }
 
   // マスを、画面の左下と右下のあいだで動かす。場所は端末に覚える（覚えられなくても動く）。
-  // マスは自分の行にいるので、主のボタン・表・入力欄には重ならない。
   const sideKey = "tsunagudake.guide.side";
   const home = guide.querySelector(".guide-home");
   const moveHint = document.getElementById("masu-guide-move");
@@ -443,8 +461,10 @@ function enableGuide() {
     setSide(event.clientX < window.innerWidth / 2 ? "left" : "right");
   }
   trigger.addEventListener("pointerdown", event => {
-    if (event.button) return;
+    if (event.button || !event.isPrimary) return;
     dragStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    // 端から動かすと、ドラッグと判定するより前に指がボタンを離れる。
+    try { trigger.setPointerCapture(event.pointerId); } catch { /* ボタン内の移動は扱える。 */ }
   });
   trigger.addEventListener("pointermove", event => {
     if (!dragStart || event.pointerId !== dragStart.id) return;
@@ -454,7 +474,6 @@ function enableGuide() {
       if (Math.hypot(dx, dy) < 24) return;
       dragging = true;
       dock.toggleAttribute("data-dragging", true);
-      try { trigger.setPointerCapture(event.pointerId); } catch { /* つかめなくても、動かせる。 */ }
     }
     trigger.style.transform = `translate(${dx}px, ${dy}px)`;
   });

@@ -3,11 +3,19 @@
 {% set states = {'active':'利用中', 'withdrawn':'退会済み', 'paused':'停止中'} %}
 {% block title %}運営{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div><p class="eyebrow">運営</p><h1>アカウント管理</h1>
-    <p>エンジニアの名前を選ぶと、翻訳課題や研修の記録を確認できます。</p>
+{% set account_roles = dict(roles, office='会計事務所・企業') %}
+<div class="home-intro">
+  <div>
+    <p class="eyebrow">{{ icon('shield-check') }}運営</p>
+    <h1>アカウント管理</h1>
+    <p>初めて利用する組織の代表やエンジニアは、申し込みを受け付けてから招待します。</p>
   </div>
-  <a role="button" href="{{ url_for('admin.invite_account') }}">{{ icon('circle-plus') }}アカウントを招待する</a>
+  <a class="action" href="{{ url_for('aix.operations', _anchor='requests') }}">{{ icon('inbox') }}利用申込を確認・登録する</a>
+</div>
+<div class="home-tasks" role="group" aria-label="運営の業務">
+  {{ shortcut(url_for('admin.invite_account'), 'user-round', '既存組織の職員を招待する') }}
+  {{ shortcut(url_for('admin.mail'), 'mail', 'メールの送信を確認する') }}
+  {{ shortcut(url_for('aix.operations', _anchor='cost'), 'calculator', '運営収支を確認する') }}
 </div>
 <div class="metrics">
   <div data-preset="">{{ metric('users', 'アカウント', folks|length, '人', '#accounts') }}</div>
@@ -17,14 +25,15 @@
 <div class="desk">
 <section class="sheet" id="accounts" data-list>
   <h2>アカウント</h2>
-  {{ filters('表示名で検索', states, roles) }}
+  <p>エンジニアの名前を選ぶと、翻訳課題や研修の記録を確認できます。</p>
+  {{ filters('表示名で検索', states, account_roles) }}
   <div class="overflow-auto" role="region" aria-label="アカウントの一覧" tabindex="0"><table class="records-table">
     <thead><tr><th scope="col">表示名</th><th scope="col">立場</th><th scope="col">状態</th><th scope="col">操作</th></tr></thead>
     <tbody>{% for account, talent_id in folks %}
     {% set status = 'active' if account.is_active else 'withdrawn' if account.email.endswith('@withdrawn.invalid') else 'paused' %}
     <tr data-status="{{ status }}" data-role="{{ account.role }}">
       <th data-label="表示名" data-search scope="row">{% if talent_id is not none %}<a href="{{ url_for('admin.talent', talent_id=talent_id) }}">{{ account.display_name }}</a>{% else %}{{ account.display_name }}{% endif %}</th>
-      <td data-label="立場">{{ roles[account.role] }}</td>
+      <td data-label="立場">{{ account_roles[account.role] }}</td>
       <td data-label="状態"><span class="state" data-status="{{ status }}">{{ states[status] }}</span></td>
       <td data-label="操作">
       {% if account.is_active and account.role != "admin" %}
@@ -43,18 +52,14 @@
 </section>
 <div>
   <section class="sheet">
-    <h2>運営の業務</h2>
-    <div class="quick-list">{{ shortcut(url_for('aix.operations'),'calculator','利用申込と運営収支') }}</div>
-    <div class="quick-list">
-      {{ shortcut(url_for('admin.ledger'), 'shield-check', '境界線台帳を検証する') }}
-      {{ shortcut(url_for('admin.mail'), 'mail', 'メールの記録') }}
-    </div>
+    <h2>記録の確認</h2>
+    <div class="quick-list">{{ shortcut(url_for('admin.ledger'), 'shield-check', '境界線台帳を検証する') }}</div>
   </section>
   <section class="sheet" id="offices">
     <h2>登録組織</h2>
     <div class="quick-list">
       {% for office in offices %}{{ shortcut(url_for('auth.office_home', office_id=office.id), 'building-2', ('企業　' if office.is_business else '') ~ office.name) }}
-      {% else %}<p>事務所はありません。</p>{% endfor %}
+      {% else %}<p>登録済みの組織はありません。</p>{% endfor %}
     </div>
   </section>
 </div>

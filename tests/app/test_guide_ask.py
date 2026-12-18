@@ -139,10 +139,11 @@ def test_guide_shows_voices_and_questions_without_javascript(app: Flask) -> None
     assert voice
     assert re.findall(r'<option value="(\w+)">', voice.group(1)) == list(VOICES)
     for name in ("guide-voice.js", "guide.js", "guide-ask.js"):
-        assert f'<script defer src="/static/js/{name}"></script>' in html
+        asset = "guide.js?v=2" if name == "guide.js" else name
+        assert f'<script defer src="/static/js/{asset}"></script>' in html
         assert client.get(f"/static/js/{name}").status_code == 200
     assert not re.search(r'<script[^>]+src="https?:', html)
-    assert '<link rel="stylesheet" href="/static/css/guide-ask.css">' in html
+    assert '<link rel="stylesheet" href="/static/css/guide-ask.css?v=2">' in html
     assert html.count('name="faq"') == 3
     for faq in suggestions("public.index"):
         assert f'value="{faq.key}"' in html

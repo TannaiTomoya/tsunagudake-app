@@ -1,4 +1,5 @@
 {% from "icons.html" import icon %}
+{% from "workspace.html" import work_steps %}
 {% set brand = "つなぐだけ" %}
 {% set home = request.endpoint == 'public.index' %}
 {% set signed_in = nav_role is defined %}
@@ -27,21 +28,23 @@
     {% if structured %}<script type="application/ld+json">{{ structured|tojson }}</script>{% endif %}
     {% endif %}
     <link rel="preload" as="style" href="{{ url_for('static', filename='vendor/pico.min.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='2') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/kidou.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/guide-ask.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/aix.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css', v='2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/aix.css', v='2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home-tasks.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/wayfinding.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/guide-ask.css', v='2') }}">
     {% if request.endpoint in ("auth.office_home", "admin.index") %}
     <script defer src="{{ url_for('static', filename='vendor/fuse/fuse.basic.min.js') }}"></script>
     {% endif %}
-    <script defer src="{{ url_for('static', filename='js/workspace.js') }}"></script>
-    {% if request.endpoint in ("auth.talent_home", "matching.candidates", "matching.invitation", "matching.office_engagement", "matching.talent_engagement", "statements.invoice") %}<script defer src="{{ url_for('static', filename='js/documents.js') }}"></script>{% endif %}
+    <script defer src="{{ url_for('static', filename='js/workspace.js', v='2') }}"></script>
+    {% if request.endpoint in ("public.how", "auth.talent_home", "matching.candidates", "matching.invitation", "matching.office_engagement", "matching.talent_engagement", "statements.invoice") %}<script defer src="{{ url_for('static', filename='js/documents.js', v='2') }}"></script>{% endif %}
     {% if request.endpoint in ("matching.talent_engagement", "matching.checkin", "auth.office_profile", "auth.office_location") %}<script defer src="{{ url_for('static', filename='js/checkin.js') }}"></script>{% endif %}
     {% if guide_lines %}
     <script defer src="{{ url_for('static', filename='vendor/animejs/anime-4.1.3.umd.min.js') }}"></script>
     <script defer src="{{ url_for('static', filename='js/guide-voice.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/guide.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/guide.js', v='2') }}"></script>
     <script defer src="{{ url_for('static', filename='js/guide-ask.js') }}"></script>{% endif %}
   </head>
   <body{% if guide_lines %} class="with-guide"{% endif %}>
@@ -50,13 +53,11 @@
       {% include "navigation.html" %}
       <div class="workspace">
         <main id="main" tabindex="-1" class="{% block layout %}page{% endblock %}">{% if progress_step is defined %}
-          <ol class="work-steps" aria-label="仕事の進行">
-            {% for label in ('困りごと', '候補', '合意', '訪問', '明細') %}
-            <li{% if loop.index == progress_step %} aria-current="step"{% endif %}><small>{{ loop.index }}</small>{{ label }}</li>
-            {% endfor %}
-          </ol>
+          {{ work_steps(progress_step) }}
         {% endif %}{% block content %}{% endblock %}</main>
         <footer class="legal-links">
+          <a href="{{ nav_home if signed_in else url_for('public.index') }}">{{ '担当のホーム' if signed_in else 'ホーム' }}</a>
+          <a href="{{ url_for('public.how', _anchor='fees') }}">料金と支払い</a>
           <a href="{{ url_for('public.terms') }}">利用規約（案）</a>
           <a href="{{ url_for('public.privacy') }}">プライバシーポリシー（案）</a>
         </footer>
