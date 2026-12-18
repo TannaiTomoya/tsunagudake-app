@@ -1,30 +1,31 @@
 {% extends "base.html" %}
+{% block title %}{{ home_title }}{% endblock %}
 {% block layout %}overview{% endblock %}
 {% block content %}
 <div class="welcome">
   <section class="decision-pane hero-copy" aria-labelledby="hero-title">
-    <p class="eyebrow">会計事務所の方へ</p>
+    <p class="eyebrow">会計事務所・企業の経理担当の方へ</p>
     <h1 id="hero-title">資料回収に、<wbr>付き合う人をつなぐ</h1>
     <p class="intro">週1回通う会計とITがわかる人が、Google ドライブや Chatwork などを事務所に合わせて整え、回るまで付き合います。</p>
     <div class="actions">
-      <a class="action" href="{{ nav_home if signed_in else url_for('auth.login') }}">{{ '担当のホームを開く' if signed_in else 'ログインする' }}{{ icon('arrow-right') }}</a>
-      {% if demo_available and not signed_in %}<a class="action quiet" href="{{ url_for('demo.enter') }}">{{ icon('laptop') }}デモで入る</a>{% else %}<a class="action quiet" href="{{ url_for('public.how') }}">{{ icon('book-open') }}しくみを見る</a>{% endif %}
+      {% if signed_in %}<a class="action" href="{{ nav_home }}">担当のホームを開く{{ icon('arrow-right') }}</a>
+      {% elif config.APP_ENV != 'demo' %}<a class="action" href="{{ url_for('aix.start') }}">利用を申し込む{{ icon('arrow-right') }}</a>{% endif %}
+      <a class="action quiet" href="{{ url_for('public.how') }}">{{ icon('book-open') }}しくみを見る</a>
     </div>
-    <p class="assurance">{{ icon('shield-check') }}減らなければ0円。合意は台帳に残ります。</p>
+    <p class="assurance">{{ icon('shield-check') }}エンジニアへの報酬は、減らなければ0円。合意は台帳に残ります。</p>
   </section>
   <div class="reading-pane cover">
     <img src="{{ url_for('static', filename='office-support.webp') }}" width="1536" height="1024" alt="事務所の職員とエンジニアが一緒にパソコンで資料を確認する様子">
     <a class="hero-masu" href="#masu-guide-trigger" aria-label="案内役のマス。この画面の説明を聞く">{% include "guide/masu.svg" %}<span>使い方をご案内します</span></a>
   </div>
 </div>
-<section class="example" aria-labelledby="scenario-title">
-  <div class="section-head"><h2 id="scenario-title">資料回収の試算例（数字は架空）</h2><a href="{{ url_for('public.how', _anchor='fees') }}">計算方法{{ icon('chevron-right') }}</a></div>
-  <div class="metrics" role="region" aria-label="資料回収の試算例">
-    {% for glyph, label, value, unit, detail in [('clock-3','月に減った時間','20','時間','月30時間 → 10時間'),('messages-square','空いた時間の使い道','顧問先の相談に','','面談や相談の時間を増やす'),('wallet','月の料金','32,000','円','20時間 × 4,000円 × 40%')] %}
-    <div>{{ icon(glyph) }}<span>{{ label }}</span><strong{% if not unit %} class="use-case"{% endif %}>{{ value }}<small>{{ unit }}</small></strong><small>{{ detail }}</small></div>
-    {% endfor %}
-  </div>
+<section class="paths" aria-label="立場別の使い方">
+  {% for slug,label,glyph,detail in [('accounting','会計事務所','building-2','未着の資料を確認する'),('business','企業の経理担当','file-text','二重入力を減らす'),('engineers','エンジニア','laptop','改善を伴走する')] %}
+    <a href="{{ url_for('public.service',slug=slug) }}">{{ icon(glyph) }}<span><small>{{ label }}</small><strong>{{ detail }}</strong></span>{{ icon('chevron-right') }}</a>
+  {% endfor %}
 </section>
+<section class="section-head"><h2>経理の仕事を、2週間で見直す</h2></section>
+<p>会計事務所と顧問先企業が別々のアカウントで送付数と到着数を照合します。経理担当と周囲の人の作業時間を比べ、減った時間を顧問先の相談に使えるか確かめます。</p>
 <section aria-labelledby="flow-title">
   <div class="section-head"><h2 id="flow-title">業務の流れ</h2></div>
   <p>事務所は困りごとを書き、候補から選び、減った時間を確かめるだけ。</p>
@@ -34,12 +35,12 @@
     {% endfor %}
   </ol>
 </section>
-<section class="money-section" aria-label="お金の流れ（数字は架空）">
-  <dl class="role-outcomes">
-    <div><dt>会計事務所</dt><dd>紙を集める時間を、顧問先の相談に戻せます。</dd></div>
-    <div><dt>つなぎ手</dt><dd>エンジニアとして事務所を支え、確かめた成果に応じて料金を受け取れます。</dd></div>
-    <div><dt>町</dt><dd>地域で減った時間と、仕事につながった人数を確かめられます。</dd></div>
-  </dl>
-  {% with money_example=true %}{% include "public/money_flow.html" %}{% endwith %}
+{% include "public/money_flow.html" %}
+{% if profile %}
+<section class="sheet">
+  <h2>{{ profile.name }}</h2>
+  <p>{{ profile.prefecture }}{{ profile.city }}{{ profile.street }}　電話 {{ profile.telephone }}</p>
+  <a rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query={{ (profile.name ~ ' ' ~ profile.prefecture ~ profile.city ~ profile.street)|urlencode }}">Google マップで所在地を見る</a>
 </section>
+{% endif %}
 {% endblock %}

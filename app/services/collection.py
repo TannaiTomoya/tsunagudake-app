@@ -9,7 +9,7 @@ from sqlalchemy.exc import DataError, IntegrityError, OperationalError
 
 from app.audit import record_audit
 from app.extensions import db
-from app.models import CollectionItem, Office
+from app.models import CollectionItem, Delivery, Office, Partnership
 
 MONTH = re.compile(r"(\d{4})-(0[1-9]|1[0-2])\Z")
 NUMBER_MAX = 9999
@@ -70,11 +70,14 @@ def _lock_office(office_id: int) -> Office:
 
 def _item(office_id: int, month: str, client_no: int) -> CollectionItem:
     item = db.session.scalar(
-        select(CollectionItem).where(
+        select(CollectionItem)
+        .where(
             CollectionItem.office_id == office_id,
             CollectionItem.month == month,
             CollectionItem.client_no == client_no,
         )
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if item is None:
         item = CollectionItem(
@@ -96,8 +99,44 @@ def _commit() -> None:
         raise CollectionError(SAVE_ERROR) from None
 
 
+def expected_counts(
+    office_id: int, month: str, *, lock: bool = False
+) -> dict[int, int | None]:
+    query = (
+        select(Partnership.client_no, Delivery.sent)
+        .outerjoin(
+            Delivery, (Delivery.pair_id == Partnership.id) & (Delivery.month == month)
+        )
+        .join(Office, Office.id == Partnership.company_id)
+        .where(
+            Partnership.office_id == office_id,
+            Partnership.state == "active",
+            Office.is_active.is_(True),
+            Partnership.since_month <= month,
+        )
+    )
+    if lock:
+        query = query.with_for_update()
+    return {key: value for key, value in db.session.execute(query)}
+
+
+def _receive(
+    item: CollectionItem, count: int, actor_id: int | None, *, recheck: bool = True
+) -> None:
+    if count != item.received_count:
+        if recheck:
+            item.is_ready = False
+        item.received_count = count
+        item.updated_by = actor_id
+
+
 def save_item(
-    office_id: int, actor_id: int, month: str, raw_number: str | None, action: str
+    office_id: int,
+    actor_id: int,
+    month: str,
+    raw_number: str | None,
+    action: str,
+    raw_count: str | None = None,
 ) -> None:
     """番号を足す（add）・そろった（ready）・まだに戻す（pending）。"""
     text = (raw_number or "").strip().translate(FULLWIDTH_DIGITS)
@@ -106,11 +145,28 @@ def save_item(
     client_no = int(text)
     if not 1 <= client_no <= NUMBER_MAX:
         raise CollectionError(NUMBER_ERROR)
-    if action not in {"add", "ready", "pending"}:
+    if action not in {"add", "ready", "pending", "receive"}:
         raise CollectionError("操作を確認できませんでした。")
     office = _lock_office(office_id)
     item = _item(office.id, month, client_no)
-    if action != "add":
+    if action == "receive":
+        entered = (raw_count or "").strip()
+        if not entered.isascii() or not entered.isdigit() or len(entered) > 4:
+            db.session.rollback()
+            raise CollectionError("到着数は0〜9999で入力してください。")
+        _receive(item, int(entered), actor_id)
+    elif (
+        action == "ready"
+        and expected_counts(office_id, month, lock=True).get(
+            client_no, item.received_count
+        )
+        != item.received_count
+    ):
+        db.session.rollback()
+        raise CollectionError(
+            "送付報告がないか、送付数と到着数が異なります。先方と確認してください。"
+        )
+    elif action != "add":
         item.is_ready = action == "ready"
     item.updated_by = actor_id
     record_audit(
@@ -166,7 +222,13 @@ def office_for_token(office_id: int, token: str) -> Office | None:
     stored = office.collection_token_hash if office is not None else None
     # 事務所が無いときも同じだけ計算して比べる。
     matched = hmac.compare_digest(stored or "0" * 64, _digest(token))
-    if office is None or not office.is_active or stored is None or not matched:
+    if (
+        office is None
+        or not office.is_active
+        or office.is_demo
+        or stored is None
+        or not matched
+    ):
         return None
     return office
 
@@ -186,7 +248,7 @@ def receive_counts(office_id: int, payload: object, today: date) -> int:
     if not isinstance(payload, dict) or set(payload) != {"month", "counts"}:
         raise CollectionError("受け取るのは month と counts だけです。")
     month = payload["month"]
-    if not isinstance(month, str):
+    if not isinstance(month, str) or not month or not month.isascii():
         raise CollectionError("month は YYYY-MM の形です。")
     try:
         month = parse_month(month, today)
@@ -204,10 +266,10 @@ def receive_counts(office_id: int, payload: object, today: date) -> int:
             raise CollectionError("同じ client_no が2回あります。")
         received[client_no] = _whole(entry["received"], 0)
     office = _lock_office(office_id)
+    paired = expected_counts(office.id, month, lock=True)
     for client_no, count in sorted(received.items()):
         item = _item(office.id, month, client_no)
-        item.received_count = count
-        item.updated_by = None
+        _receive(item, count, None, recheck=client_no in paired)
     record_audit("collection_counts_received", office_id=office.id)
     _commit()
     return len(received)

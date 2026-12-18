@@ -1,5 +1,7 @@
 # つなぐだけ（Tsunagudake）
 
+[実務用の導入と連携設定](docs/aix-launch.md) ｜ 会計事務所・企業・エンジニアの参加、月別の資料照合、2週間の改善、運営収支。発表用ログインは廃止し、旧環境は公開ページに限定します。
+
 会計事務所に、人をつなぐ。
 
 **税理士は、判断するだけ。**
@@ -12,7 +14,7 @@
 
 ---
 
-## 今の状態（2026-11-19）
+## 開発当初の記録（2026-11-19）
 
 | もの | 状態 |
 |---|---|
@@ -98,8 +100,6 @@ make check                       # 整形 → 静的解析 → 型 → 全テス
 |---|---|
 | `uv run pytest tests/rules -q` | 規則だけを試す（1秒以内） |
 | `uv run flask create-user` | 人を作る（画面からは作れない） |
-| `uv run flask seed-demo` | 架空のデータを用意する（demo・development だけ） |
-| `uv run flask reset-demo --yes` | 架空のデータを消して入れ直す（demo・development だけ） |
 | `uv run flask verify-ledger` | 境界線台帳が書き換えられていないかを確かめる |
 | `uv run flask sync-municipalities` | 市町村の一覧（1,741件）から、DB に無い行だけを足す（直さない・消さない） |
 | `TEST_DATABASE_URL=… uv run pytest` | MySQL で全テスト（公開の前に必ず） |
@@ -111,13 +111,10 @@ make check                       # 整形 → 静的解析 → 型 → 全テス
 | `APP_ENV` | 使う場面 | DB | 足りない設定があるとき |
 |---|---|---|---|
 | `development` | 手元 | SQLite | 開発用の固定の鍵で動く |
-| `demo` | 発表（公開。データは架空） | MySQL | **起動しない** |
 | `production` | 実際の事務所が使う | MySQL | **起動しない** |
 
 - `APP_ENV` が未設定なら `production` として動く（設定を忘れたサーバーを、甘い設定で公開しないため）。
 - demo・production は、鍵が空・SQLite・http のどれかで、理由を出して止まる。
-- 「デモで入る」と `seed-demo`・`reset-demo` は、production では動かない。
-- デモを使うときは、DB のマイグレーション後に合言葉を `DEMO_PASSWORD` に設定して `flask seed-demo` を実行する。立場を選んで合言葉を入力するとデモに入れる。
 
 `.gitignore` は、秘密（`.env`・鍵・`.my.cnf`・`s3.env`）、データ（`instance/`・`*.sqlite`・`*.sql.gz`・`backup/`）、作業ファイルを除く。`uv.lock` と `.env.example` は入れる。コミットの前に `git status` で目で確かめ、`git add .` は使わない。
 

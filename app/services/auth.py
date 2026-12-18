@@ -21,9 +21,7 @@ def requires_second_factor(user: User) -> bool:
 
 
 def _can_sign_in(user: User) -> bool:
-    return user.is_active and (
-        not user.is_demo or current_app.config["APP_ENV"] in {"demo", "development"}
-    )
+    return user.is_active and not user.is_demo
 
 
 @login_manager.user_loader  # type: ignore[untyped-decorator]
@@ -42,14 +40,12 @@ def load_user(identity: str) -> User | None:
     return None
 
 
-def authenticate(email: str, password: str, *, demo_only: bool = False) -> User | None:
+def authenticate(email: str, password: str) -> User | None:
     email = email.strip().lower()
     buckets = login_buckets(email)
     check_login(buckets)
     user = db.session.scalar(select(User).where(User.email == email))
     if user and user.email != email:
-        user = None
-    if demo_only and user and not user.is_demo:
         user = None
     password_valid = check_password_hash(
         user.password_hash if user else _DUMMY_HASH, password

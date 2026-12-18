@@ -1,3 +1,4 @@
+{% set role_name='企業' if nav_business else roles[nav_role] %}
 {% macro link(href, glyph, label, extra='') %}
 <a href="{{ href }}"{% if extra %} class="{{ extra }}"{% endif %}{% if request.path == href %} aria-current="page"{% endif %}>{{ icon(glyph) }}{{ label }}</a>
 {% endmacro %}
@@ -9,21 +10,24 @@
         <div class="menu-title"><strong>メニュー</strong><button type="button" class="menu-close" hidden>{{ icon('x') }}閉じる</button></div>
         {% if signed_in %}
         <nav aria-label="担当の仕事">
-          <strong>{{ roles[nav_role] }}</strong>
+          <strong>{{ role_name }}</strong>
           {{ link(nav_home, 'house', '担当のホーム') }}
           {% if messaging %}
           {{ link(url_for('auth.today_tasks'), 'list-checks', '今日やること') }}
           {{ link(url_for('messages.inbox'), 'messages-square', 'メッセージ') }}
           {% endif %}
           {% if nav_office_id %}
+          {{ link(url_for('aix.partners',office_id=nav_office_id),'folder-open','資料の受け渡し') }}
+          {{ link(url_for('aix.trials',office_id=nav_office_id),'list-checks','2週間の改善記録') }}
           {{ link(url_for('needs.new', office_id=nav_office_id), 'circle-plus', '困りごとを書く') }}
           {{ link(url_for('collection.office_board', office_id=nav_office_id), 'folder-open', '資料回収ボード') }}
-          {{ link(url_for('auth.office_profile', office_id=nav_office_id), 'building-2', '事務所のプロフィール') }}
+          {{ link(url_for('auth.office_profile', office_id=nav_office_id), 'building-2', '企業のプロフィール' if nav_business else '事務所のプロフィール') }}
           {{ link(url_for('auth.office_routes', office_id=nav_office_id), 'map-pin', '移動時間') }}
           {% elif nav_role == 'tsunagite' %}
           {{ link(url_for('talent.profile'), 'settings-2', 'プロフィールを編集する') }}
           {{ link(nav_home ~ '#trust', 'badge-check', '信用台帳') }}
           {% elif nav_role == 'admin' %}
+          {{ link(url_for('aix.operations'),'calculator','利用申込と運営収支') }}
           {{ link(url_for('admin.invite_account'), 'user-round', 'アカウントを招待する') }}
           {{ link(url_for('admin.ledger'), 'shield-check', '境界線台帳を検証する') }}
           {{ link(url_for('admin.mail'), 'mail', 'メールの記録') }}
@@ -35,18 +39,17 @@
           <strong>利用ガイド</strong>
           {{ link(url_for('public.index'), 'house', 'ホーム') }}
           {{ link(url_for('public.how'), 'book-open', 'しくみ') }}
-          {% if demo_available %}{{ link(url_for('demo.enter'), 'laptop', 'デモで入る') }}{% endif %}
           {{ link(url_for('public.how', _anchor='translation'), 'file-text', '困りごとの翻訳') }}
           {{ link(url_for('public.how', _anchor='matching'), 'users', '候補の選び方') }}
           {{ link(url_for('public.how', _anchor='fees'), 'calculator', '料金の計算') }}
-          {% if not signed_in %}{{ link(url_for('auth.login'), 'log-in', 'ログイン') }}{% endif %}
+          {% if not signed_in and config.APP_ENV != 'demo' %}{{ link(url_for('aix.start'),'circle-plus','利用の申し込み') }}{{ link(url_for('auth.login'), 'log-in', 'ログイン') }}{% endif %}
         </nav>
       </div>
     </details>
     <a class="wordmark" href="{{ url_for('public.index') }}" aria-label="{{ brand }}">{{ icon('link-2') }}<span><small>会計事務所に、人をつなぐ</small>{{ brand }}</span></a>
     <nav class="shortcuts" aria-label="メインメニュー">
       {% if signed_in %}
-      {{ link(nav_home, 'house', roles[nav_role] ~ 'ホーム') }}
+      {{ link(nav_home, 'house', role_name ~ 'ホーム') }}
       {% if messaging %}
       {{ link(url_for('auth.today_tasks'), 'list-checks', '今日やること', 'wide') }}
       {{ link(url_for('messages.inbox'), 'messages-square', 'メッセージ', 'wide') }}
@@ -58,8 +61,9 @@
       {% else %}
       <a class="wide" href="{{ url_for('public.how') }}">しくみ</a>
       <a class="wide" href="{{ url_for('public.how', _anchor='fees') }}">料金</a>
+      {% if config.APP_ENV != 'demo' %}
       {{ link(url_for('auth.login'), 'log-in', 'ログイン') }}
-      {% if demo_available %}<a class="action wide" href="{{ url_for('demo.enter') }}">デモで入る{{ icon('arrow-right') }}</a>{% endif %}
+      {% else %}<span>実務環境の準備中</span>{% endif %}
       {% endif %}
     </nav>
   </div>

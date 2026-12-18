@@ -184,8 +184,7 @@
 | アカウントの停止 | 運営以外のアカウントを停止できる | 404 |
 | `flask create-user`・`verify-ledger`・`sync-municipalities`・`prune-audit`・`anchor-ledger` | サーバーに入れる人だけ（`create-user --municipality-code` は実在の町だけ。`sync-municipalities` は `deploy.sh` も呼ぶ。市町村の無い行を足すだけで、直さない・消さない） | — |
 | `GET /how`・`GET /privacy`・`GET /terms` | 全員 | 全員 |
-| デモで入る（`GET /demo/enter`・`POST /demo/enter`） | demo・development では合言葉を知っている人。**production ではルートが無い（404）** | 同じ |
-| `seed-demo`・`reset-demo` | demo・development だけ。production では、動かずにエラー | — |
+| `verify-live` | サーバー管理者が初期設定を確認。読み取りのみ | — |
 
 ## 9. 確かめ方
 
@@ -208,6 +207,14 @@
 
 請求書の振込先は担当事務所の代表と担当つなぎ手だけが表示・印刷できます。職員と運営には表示しません。
 
+### AIX の導入と継続運用（§30）
+
+- 発表用の入口と初期化コマンドを廃止。旧デモのアカウントは認証不可。旧環境は実務用の契約・招待に使わない。
+- 導入ページ・検索用ファイルは公開。利用申込は連絡先と立場のみ。運営が確認し、既存の期限付き招待で登録する。公開申込だけでは権限を付けない。運営だけが組織の作成、申込処理、利用料の提示、入金記録、原価管理を行う。
+- 組織は会計事務所と顧問先企業で別々に作る。両者の代表が合意した組み合わせだけ、対象月と番号別の送付数・到着数・確認状態を共有。連携の申請・承認・解除・鍵の発行・月額利用の同意は各組織の代表だけ。運営・自治体・無関係の人に連携管理を許可しない。資料がそろった判断は受取側の所属者のみ。
+- 外部の送付報告 API は承認済みの接続ごとの Bearer 鍵で認証。受取事務所・顧問先番号・送付元の指定不可。鍵を再発行、連携を解除、どちらかの組織を閉鎖した時点で無効。原本・名前・金額は受け付けない。
+- 試行は所属者が登録し、組織の代表が判定する。担当のエンジニアに限り、合意した伴走につながる試行の比較記録を閲覧・追加できる。終了後はアクセス不可。試行時間を確定明細に転用しない。
+
 ### 実装済みルート一覧
 
 | 入口 | メソッド | 権限表 |
@@ -220,7 +227,6 @@
 | `/admin/talents/<int:talent_id>/training` | POST | §8 |
 | `/admin/talents/<int:talent_id>/verify-grade` | POST | §8 |
 | `/admin/users/<int:user_id>/suspend` | POST | §8 |
-| `/demo/enter` | GET, POST | §8 |
 | `/favicon.ico` | GET | §2 |
 | `/guide/ask` | POST | §2 |
 | `/healthz` | GET | §2 |
@@ -284,3 +290,12 @@
 | `/t/engagements/<int:engagement_id>/checkins` | POST | §5 |
 | `/o/<int:office_id>/location` | POST | §5 |
 | `/account/messages` | GET | §5 |
+| `/services/<slug>` | GET | §30 |
+| `/sitemap.xml` | GET | §30 |
+| `/robots.txt` | GET | §30 |
+| `/start` | GET, POST | §30 |
+| `/admin/operations` | GET, POST | §30 |
+| `/o/<int:office_id>/partners` | GET, POST | §30 |
+| `/api/deliveries` | POST | §30 |
+| `/o/<int:office_id>/trials` | GET, POST | §30 |
+| `/t/engagements/<int:engagement_id>/trials` | GET, POST | §30 |

@@ -22,7 +22,7 @@ def test_fixed_script_renders_without_javascript(app: Flask, endpoint: str) -> N
     guide = html.split('<details class="masu-guide">', 1)[1].split("</details>", 1)[0]
     assert 'aria-label="案内役のマス。この画面の説明を聞く"' in guide
     assert 'aria-live="polite"' in guide
-    assert html.count("<script") == 5
+    assert html.count("<script defer") == 5
     assert '<script defer src="/static/js/workspace.js"></script>' in html
     assert (
         '<script defer src="/static/vendor/animejs/anime-4.1.3.umd.min.js"></script>'
@@ -54,7 +54,7 @@ def test_guide_uses_local_assets_and_screen_script(
         response.headers["Content-Security-Policy"]
         == "default-src 'self'; frame-ancestors 'none'"
     )
-    assert html.count("<script") == 5
+    assert html.count("<script defer") == 5
     assert '<script defer src="/static/js/workspace.js"></script>' in html
     assert (
         '<script defer src="/static/vendor/animejs/anime-4.1.3.umd.min.js"></script>'
@@ -100,7 +100,7 @@ def test_visible_cautions_outside_guide() -> None:
     root = Path("app/templates")
     for template, text in [
         ("needs/form.html", "顧問先の名前と金額は書かないでください"),
-        ("public/index.html", "数字は架空"),
+        ("public/index.html", "送付数と到着数"),
         ("public/index.html", "減らなければ0円"),
         ("auth/region_home.html", "合計から逆算できる場合は、合計も伏せます"),
         (

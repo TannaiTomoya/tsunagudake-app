@@ -1,0 +1,16 @@
+{% macro fields(action, target='', value='') %}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="action" value="{{ action }}">
+{% if target %}<input type="hidden" name="{{ target }}" value="{{ value }}">{% endif %}
+{% endmacro %}
+{% macro select_field(name,label,options) %}
+<label>{{ label }}<select name="{{ name }}" required>
+  <option value="">選択してください</option>
+  {% for k,v in options.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+</select></label>
+{% endmacro %}
+{% macro picker(month) %}
+<form class="month-picker" method="get">
+<label for="aix-month">対象月</label><input type="month" name="month" id="aix-month" value="{{ month }}" required>
+<button type="submit" class="secondary outline">表示</button></form>
+{% endmacro %}

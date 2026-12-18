@@ -2,6 +2,8 @@ import re
 from secrets import token_hex
 
 import pytest
+from rehearsal import rehearsal_app
+from rehearsal_data import ACCOUNTS, SCRIPT_BODY
 from sqlalchemy import select
 from test_identity import _ranks, token
 
@@ -27,7 +29,6 @@ from app.models import (
     User,
     today_in_japan,
 )
-from app.services.demo import ACCOUNTS, SCRIPT_BODY
 
 PASSPHRASE = "fixture demo passphrase"
 
@@ -68,17 +69,17 @@ def test_t29_production_has_no_demo_entry_or_commands(
     assert client.get("/how").status_code == 200
     for args in (["seed-demo"], ["reset-demo", "--yes"]):
         result = app.test_cli_runner().invoke(args=args)
-        assert result.exit_code == 1
-        assert "demo・development" in result.output
+        assert result.exit_code == 2
 
 
 def test_demo_rehearsal_before_and_after_reset(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APP_ENV", "development")
-    app = create_app(
+    app = rehearsal_app(
+        monkeypatch,
         {
             "SQLALCHEMY_DATABASE_URI": "sqlite://",
             "DEMO_PASSWORD": PASSPHRASE,
-        }
+        },
     )
     with app.app_context():
         db.create_all()
@@ -365,8 +366,9 @@ def test_demo_weekdays_and_candidate_specific_choices(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("APP_ENV", "development")
-    app = create_app(
-        {"SQLALCHEMY_DATABASE_URI": "sqlite://", "DEMO_PASSWORD": PASSPHRASE}
+    app = rehearsal_app(
+        monkeypatch,
+        {"SQLALCHEMY_DATABASE_URI": "sqlite://", "DEMO_PASSWORD": PASSPHRASE},
     )
     with app.app_context():
         db.create_all()
@@ -444,8 +446,9 @@ def test_demo_weekdays_and_candidate_specific_choices(
 
 def test_t39_demo_work_steps(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APP_ENV", "development")
-    app = create_app(
-        {"SQLALCHEMY_DATABASE_URI": "sqlite://", "DEMO_PASSWORD": PASSPHRASE}
+    app = rehearsal_app(
+        monkeypatch,
+        {"SQLALCHEMY_DATABASE_URI": "sqlite://", "DEMO_PASSWORD": PASSPHRASE},
     )
     with app.app_context():
         db.create_all()
@@ -478,8 +481,9 @@ def test_reset_demo_clears_rows_of_the_newer_tables(
     # デモで押されたメッセージ・到着の記録・過去比較・資料回収・AI の記録が
     # 残っていても、初期化は止まらない。通常の人の記録は消さない。
     monkeypatch.setenv("APP_ENV", "development")
-    app = create_app(
-        {"SQLALCHEMY_DATABASE_URI": "sqlite://", "DEMO_PASSWORD": PASSPHRASE}
+    app = rehearsal_app(
+        monkeypatch,
+        {"SQLALCHEMY_DATABASE_URI": "sqlite://", "DEMO_PASSWORD": PASSPHRASE},
     )
     with app.app_context():
         db.create_all()

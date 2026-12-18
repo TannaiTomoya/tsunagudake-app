@@ -13,7 +13,6 @@ def public_settings(mode: str) -> dict[str, str]:
         "TRUSTED_HOSTS": "demo.example.invalid",
         "DATABASE_URL": "mysql+pymysql://localhost/example",
         "SECRET_KEY": token_urlsafe(32),
-        "DEMO_PASSWORD": token_urlsafe(16),
         "SESSION_COOKIE_SECURE": "1",
     }
 
@@ -49,7 +48,6 @@ def test_t30_unset_mode_requires_production_settings() -> None:
 @pytest.mark.parametrize(
     ("mode", "name", "invalid"),
     [
-        ("demo", "DEMO_PASSWORD", "short"),
         ("production", "AI_DRIVER", "fake"),
         # claude は、モデル・鍵・月の上限・単価がそろわなければ起動しない。
         ("production", "AI_DRIVER", "claude"),

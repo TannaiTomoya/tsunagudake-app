@@ -87,17 +87,18 @@ class LoginForm(FlaskForm):  # type: ignore[misc]
     )
 
 
-def _workspace(user: User) -> tuple[str, int | None]:
+def _workspace(user: User) -> tuple[str, int | None, bool]:
     if user.role == Role.OFFICE:
-        office_id = db.session.scalar(
-            db.select(OfficeMember.office_id)
-            .join(Office)
+        membership = db.session.execute(
+            db.select(OfficeMember.office_id, Office.is_business)
+            .join(Office, Office.id == OfficeMember.office_id)
             .where(OfficeMember.user_id == user.id, Office.is_active.is_(True))
-        )
-        if office_id is not None:
-            return url_for("auth.office_home", office_id=office_id), office_id
+        ).first()
+        if membership is not None:
+            office_id, business = membership
+            return url_for("auth.office_home", office_id=office_id), office_id, business
     if user.role == Role.TSUNAGITE:
-        return url_for("auth.talent_home"), None
+        return url_for("auth.talent_home"), None, False
     if user.role == Role.MUNICIPALITY:
         code = db.session.scalar(
             db.select(Municipality.code)
@@ -107,10 +108,10 @@ def _workspace(user: User) -> tuple[str, int | None]:
             .limit(1)
         )
         if code is not None:
-            return url_for("auth.region_home", code=code), None
+            return url_for("auth.region_home", code=code), None, False
     if user.role == Role.ADMIN:
-        return url_for("admin.index"), None
-    return url_for("auth.account"), None
+        return url_for("admin.index"), None, False
+    return url_for("auth.account"), None, False
 
 
 def _destination(user: User) -> str:
@@ -122,8 +123,13 @@ def workspace_navigation() -> dict[str, object]:
     if not session.get("_user_id") or not current_user.is_authenticated:
         return {}
     actor = cast(User, current_user)
-    home, office_id = _workspace(actor)
-    return {"nav_home": home, "nav_role": actor.role, "nav_office_id": office_id}
+    home, office_id, business = _workspace(actor)
+    return {
+        "nav_home": home,
+        "nav_role": actor.role,
+        "nav_office_id": office_id,
+        "nav_business": business,
+    }
 
 
 def start_session(user: User) -> Response:

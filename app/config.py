@@ -105,6 +105,9 @@ def load_config(environ: Mapping[str, str]) -> dict[str, Any]:
         database = environ.get("DATABASE_URL") or "sqlite:///tsunagudake.sqlite"
     return {
         "APP_ENV": mode,
+        "PUBLIC_CONTACT": environ.get("PUBLIC_CONTACT", "").strip(),
+        "LICENSE_OFFERS": boolean(environ, "LICENSE_OFFERS", False),
+        "PUBLIC_LOCAL_PROFILE": environ.get("PUBLIC_LOCAL_PROFILE", "").strip(),
         "PLEDGE_VALID_DAYS": positive_integer(
             environ, "PLEDGE_VALID_DAYS", 365, maximum=365
         ),
@@ -141,7 +144,6 @@ def load_config(environ: Mapping[str, str]) -> dict[str, Any]:
         ],
         "BASE_URL": environ.get("BASE_URL", "http://localhost:5000" if local else ""),
         "PROXY_FIX": boolean(environ, "PROXY_FIX", False),
-        "DEMO_PASSWORD": environ.get("DEMO_PASSWORD", ""),
         "AI_DRIVER": environ.get("AI_DRIVER") or ("fake" if mode == "test" else "off"),
         # 外の AI。既定は使わない。単価と月の上限は運営が入れる（コードに書かない）。
         "AI_MODEL": environ.get("AI_MODEL", "").strip(),
@@ -205,7 +207,13 @@ def validate_config(config: Mapping[str, Any]) -> None:
     try:
         base = urlsplit(config["BASE_URL"])
         valid_base = (
-            base.scheme == "https" and bool(base.hostname) and not base.username
+            base.scheme == "https"
+            and bool(base.hostname)
+            and not base.username
+            and not base.password
+            and not base.query
+            and not base.fragment
+            and base.path in {"", "/"}
         )
     except ValueError:
         valid_base = False
@@ -216,8 +224,6 @@ def validate_config(config: Mapping[str, Any]) -> None:
         problems.append("TRUSTED_HOSTS（許可するホスト名）")
     if config["SESSION_COOKIE_SECURE"] is not True:
         problems.append("SESSION_COOKIE_SECURE（1）")
-    if mode == "demo" and len(config["DEMO_PASSWORD"]) < 12:
-        problems.append("DEMO_PASSWORD（12文字以上）")
     if mode == "production" and driver == "fake":
         problems.append("AI_DRIVER（production では fake は使えません）")
     if driver == "claude" and not all(

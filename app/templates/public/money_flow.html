@@ -1,4 +1,4 @@
-{# お金の流れ。誰が誰に、何に対して払うか。運営の取り分は、決まるまで「検討中」と書く。 #}
+{# エンジニアへの報酬と、運営への月額利用料を区別する。 #}
 <figure class="money-flow" aria-labelledby="money-flow-title">
   <figcaption id="money-flow-title" class="money-flow-title">お金の流れ</figcaption>
   <div class="money-route">
@@ -10,7 +10,6 @@
       <span class="money-arrow" aria-hidden="true"></span>
       <strong>料金を振込</strong>
       <span>減った時間 × 時給 × 割合（50%未満）</span>
-      {% if money_example %}<span class="money-example">試算例：20時間 × 4,000円 × 40% ＝ 32,000円</span>{% endif %}
     </div>
     <div class="money-node">
       <strong>つなぎ手</strong>
@@ -20,6 +19,6 @@
   <ul class="money-notes">
     <li>既定の割合は40%です。1円未満は切り捨て、月の上限があればその額までです。減らなければ、つなぎ手への料金は0円です。</li>
     <li>アプリはお金を預かりません。支払いは、事務所からつなぎ手への振込です。</li>
-    <li>紹介料・仲介手数料はともに0円です。運営の取り分は検討中です。道具の月額か、自治体からの委託かを確かめています。</li>
+    <li>紹介料・仲介手数料はともに0円です。{% if config.LICENSE_OFFERS %}月額のシステム利用料は、代表が金額に合意した月だけ別途発生します。{% else %}システム利用料の請求は開始していません。{% endif %}</li>
   </ul>
 </figure>

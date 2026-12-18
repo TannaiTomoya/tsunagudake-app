@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "aix/forms.html" import fields,picker %}
+{% block title %}資料の受け渡し{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">{{ office.name }}</p><h1>資料の受け渡し</h1></div>{{ picker(month) }}</div>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if key %}<section class="sheet"><h2>送付報告用の鍵</h2><p>この画面で一度だけ表示します。社内の連携ツールだけに設定してください。チャットやメールには貼り付けないでください。</p><code class="token-once">{{ key }}</code></section>{% endif %}
+<div class="screen-columns work-first aix-panels">
+<section class="decision-pane sheet">
+<h2>{{ '会計事務所への送付' if office.is_business else '顧問先からの報告' }}</h2>
+{% for row in pairs %}
+{% set pair=row.pair %}
+<article>
+<h3>{{ row.partner }} <small>顧問先番号 {{ pair.client_no }}</small></h3>
+{% if pair.state=='pending' %}
+  {% if row.sender and owner %}
+  <form method="post">{{ fields('approve','pair',pair.id) }}
+  <label><input type="checkbox" name="consent" value="yes" required> 相手と番号を確認しました。承認月からの月別の送付数・到着数・確認状態を共有します。</label>
+  <button>連携を承認する</button></form>
+  {% else %}<p>企業の代表による承認待ちです。</p>{% endif %}
+{% elif month < pair.since_month %}
+<p>共有開始は {{ pair.since_month }} です。</p>
+{% else %}
+  <dl><dt>企業の送付</dt><dd>{{ row.delivery.sent ~ '件' if row.delivery else '未報告' }}</dd>
+  <dt>事務所の到着</dt><dd>{{ row.receipt.received_count ~ '件' if row.receipt else '—' }}</dd>
+  <dt>確認状況</dt><dd>{% if not row.delivery %}送付報告待ち{% elif row.receipt and row.receipt.is_ready %}そろった{% elif row.receipt and row.delivery.sent!=row.receipt.received_count %}差異あり・要確認{% else %}内容の確認待ち{% endif %}</dd></dl>
+  {% if row.sender %}
+  <form method="post">{{ fields('report','pair',pair.id) }}<input type="hidden" name="month" value="{{ month }}">
+  <label>{{ month }} の送付総数（件）<input name="sent" type="number" inputmode="numeric" min="0" max="9999" required></label>
+  <small>追加分を含む合計を入力します。件数が変わると事務所に再確認が必要です。</small>
+  <button type="submit">送付数を報告する</button></form>
+  {% else %}<a href="{{ url_for('collection.office_board',office_id=office.id,month=month) }}">資料回収ボードで到着を確認する</a>{% endif %}
+{% endif %}
+{% if owner %}
+<details><summary>連携の設定</summary>
+  {% if row.sender and pair.state=='active' %}
+  <p>鍵はこの企業と事務所の間でだけ使えます。再発行すると以前の鍵は無効になります。</p>
+  <form method="post">{{ fields('issue','pair',pair.id) }}<button class="secondary outline">{{ '鍵を再発行する' if pair.secret_hash else '送付報告用の鍵を発行する' }}</button></form>
+  {% if pair.secret_hash %}<form method="post">{{ fields('disable','pair',pair.id) }}<button class="secondary outline">鍵を無効にする</button></form>{% endif %}
+  {% endif %}
+  <form method="post">{{ fields('close','pair',pair.id) }}<button class="secondary outline">{{ '連携を解除する' if pair.state=='active' else '申請を取り消す' }}</button></form>
+</details>
+{% endif %}
+</article>
+{% else %}<p>{{ '会計事務所からの申請が届くとここに表示されます。' if office.is_business else 'まだ連携している企業はありません。' }}</p>{% endfor %}
+</section>
+<section class="reading-pane sheet">
+<h2>共有する範囲</h2>
+<p>原本は双方で合意した保管先に残します。会社名と番号を確認し、月別の件数だけを共有します。送付と到着が一致しても事務所が内容を確認するまで完了しません。</p>
+{% if owner and not office.is_business %}
+<h2>顧問先と連携する</h2>
+<form method="post">{{ fields('request') }}
+<label>企業代表の登録メールアドレス<input type="email" name="recipient" required></label>
+<label>事務所での顧問先番号<input type="number" min="1" max="9999" name="client_no" required></label>
+<small>相手には事務所名と番号が表示されます。登録済みの企業を指定してください。</small>
+<button>連携を申請する</button></form>
+{% endif %}
+{% if fee %}
+<h2>{{ fee.month }} のシステム利用料</h2>
+<p>税込 {{ "{:,}".format(fee.yen) }}円。エンジニアへの報酬とは別の料金です。自動更新はありません。</p>
+{% if fee.paid_at %}入金確認済み{% elif fee.accepted_at %}合意済み。取り決めた振込先へお支払いください。
+{% elif config.LICENSE_OFFERS %}
+<form method="post">{{ fields('accept_fee','offer',fee.id) }}
+<label><input type="checkbox" name="agree" value="yes" required> 運営との契約内容・支払条件を確認しました。</label>
+<button>この月の金額に合意する</button></form>{% endif %}
+{% endif %}
+</section></div>
+{% endblock %}

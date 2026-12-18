@@ -153,6 +153,7 @@ class Office(Created, Base):
     lat_e6: Mapped[int | None]
     lon_e6: Mapped[int | None]
     # 撮って送るだけ帳簿から件数を受け取るための合言葉。ハッシュだけを持つ。
+    is_business: Mapped[bool] = mapped_column(default=False, server_default="0")
     collection_token_hash: Mapped[str | None] = mapped_column(String(64))
     is_active: Mapped[bool] = mapped_column(default=True)
     is_demo: Mapped[bool] = mapped_column(default=False)
@@ -814,3 +815,97 @@ class OutboxMail(Created, Base):
     is_demo: Mapped[bool]
     expires_at: Mapped[datetime | None]
     sent_at: Mapped[datetime | None]
+
+
+class AccessRequest(Created, Base):
+    __tablename__ = "access_requests"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    kind: Mapped[str] = mapped_column(String(16))
+
+
+class Partnership(Created, Base):
+    __tablename__ = "partnerships"
+    __table_args__ = (
+        UniqueConstraint("office_id", "client_no"),
+        UniqueConstraint("office_id", "company_id"),
+        CheckConstraint("office_id <> company_id"),
+        CheckConstraint("client_no BETWEEN 1 AND 9999"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    office_id: Mapped[int] = mapped_column(ForeignKey("offices.id"))
+    company_id: Mapped[int] = mapped_column(ForeignKey("offices.id"), index=True)
+    client_no: Mapped[int]
+    state: Mapped[str] = mapped_column(String(12), default="pending")
+    secret_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    since_month: Mapped[str] = mapped_column(String(7))
+
+
+class Delivery(Created, Base):
+    __tablename__ = "deliveries"
+    __table_args__ = (
+        UniqueConstraint("pair_id", "month"),
+        CheckConstraint("sent BETWEEN 0 AND 9999"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    pair_id: Mapped[int] = mapped_column(ForeignKey("partnerships.id"))
+    month: Mapped[str] = mapped_column(String(7))
+    sent: Mapped[int]
+    updated_at: Mapped[datetime] = mapped_column(default=utc_now, onupdate=utc_now)
+
+
+class Trial(Created, Base):
+    __tablename__ = "aix_trials"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    office_id: Mapped[int] = mapped_column(ForeignKey("offices.id"), index=True)
+    engagement_id: Mapped[int | None] = mapped_column(
+        ForeignKey("engagements.id"), index=True
+    )
+    task: Mapped[str] = mapped_column(String(20))
+    bottleneck: Mapped[str] = mapped_column(String(16))
+    method: Mapped[str] = mapped_column(String(16))
+    started: Mapped[date]
+    decision: Mapped[str | None] = mapped_column(String(16))
+    decided_on: Mapped[date | None]
+    decided_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+
+
+class Observation(Created, Base):
+    __tablename__ = "aix_observations"
+    __table_args__ = (UniqueConstraint("trial_id", "sequence"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    trial_id: Mapped[int] = mapped_column(ForeignKey("aix_trials.id"))
+    actor_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    sequence: Mapped[int]
+    old_minutes: Mapped[int]
+    new_minutes: Mapped[int]
+    old_other: Mapped[int]
+    new_other: Mapped[int]
+    old_fields: Mapped[int]
+    new_fields: Mapped[int]
+    errors: Mapped[int]
+    duplicates: Mapped[int]
+
+
+class MonthlyBudget(Created, Base):
+    __tablename__ = "operating_budgets"
+    month: Mapped[str] = mapped_column(String(7), primary_key=True)
+    fixed: Mapped[int]
+    per_org: Mapped[int]
+    price: Mapped[int]
+
+
+class LicenseOffer(Created, Base):
+    __tablename__ = "license_offers"
+    __table_args__ = (
+        UniqueConstraint("office_id", "month"),
+        CheckConstraint("yen > 0"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    office_id: Mapped[int] = mapped_column(ForeignKey("offices.id"))
+    month: Mapped[str] = mapped_column(String(7), index=True)
+    yen: Mapped[int]
+    accepted_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    accepted_at: Mapped[datetime | None]
+    paid_at: Mapped[datetime | None]
+    paid_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))

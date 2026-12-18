@@ -4,11 +4,12 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="eyebrow">{{ '会計事務所' if can_write else '運営による閲覧' }}</p>
+    <p class="eyebrow">{{ ('企業の経理' if office.is_business else '会計事務所') if can_write else '運営による閲覧' }}</p>
     <h1>{{ heading }}</h1>
     <p>利用ソフト　<strong>{{ software_name }}</strong>　<a href="{{ url_for('auth.office_profile', office_id=office.id, _anchor='software') }}">プロフィールで確認する</a></p>
   </div>
-  {% if can_write %}<a href="{{ url_for('needs.new', office_id=office.id) }}" role="button">{{ icon('circle-plus') }}困りごとを書く</a>{% endif %}
+  {% if can_write and office.is_business %}<a href="{{ url_for('aix.partners',office_id=office.id) }}" role="button">{{ icon('folder-open') }}事務所へ送付数を報告する</a>
+  {% elif can_write %}<a href="{{ url_for('needs.new', office_id=office.id) }}" role="button">{{ icon('circle-plus') }}困りごとを書く</a>{% endif %}
 </div>
 {% if items %}
 <div class="metrics">
@@ -20,6 +21,7 @@
 <div class="desk">
 <section id="needs" class="sheet" data-list>
   <h2>困りごと</h2>
+  {% if can_write and office.is_business %}<a href="{{ url_for('needs.new',office_id=office.id) }}">経理の困りごとを書く</a>{% endif %}
   {% if items %}
   {{ filters('書き出しで検索', statuses) }}
   <div class="overflow-auto" role="region" aria-label="困りごとの一覧" tabindex="0"><table class="records-table office-needs">
@@ -47,11 +49,15 @@
   {% endif %}
 </section>
 <section class="sheet">
-  <h2>事務所の業務</h2>
+  <h2>日々の業務</h2>
   <div class="quick-list">
+    {% if can_write %}
+    {{ shortcut(url_for('aix.partners',office_id=office.id),'folder-open','資料の受け渡し') }}
+    {{ shortcut(url_for('aix.trials',office_id=office.id),'list-checks','2週間の改善記録') }}
+    {% endif %}
     {{ shortcut(url_for('collection.office_board', office_id=office.id), 'folder-open', '資料回収ボード') }}
-    {{ shortcut(url_for('auth.office_profile', office_id=office.id), 'building-2', '事務所のプロフィール') }}
-    {{ shortcut(url_for('auth.office_routes', office_id=office.id), 'map-pin', '事務所までの移動時間') }}
+    {{ shortcut(url_for('auth.office_profile', office_id=office.id), 'building-2', '企業のプロフィール' if nav_business else '事務所のプロフィール') }}
+    {{ shortcut(url_for('auth.office_routes', office_id=office.id), 'map-pin', '企業までの移動時間' if nav_business else '事務所までの移動時間') }}
   </div>
 </section>
 </div>

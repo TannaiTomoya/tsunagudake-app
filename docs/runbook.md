@@ -1,5 +1,7 @@
 # 公開の手順（Xserver VPS） — つなぐだけ（Tsunagudake）
 
+> 実務導入は [切り替え手順](aix-launch.md) と併用します。以下の過去の公開記録には廃止済みの操作が含まれます。
+
 版1.5・2026-11-25。構成と理由は [02 技術仕様書 §11](02-technical-spec.md)。
 
 **この手順は、本人が自分で打つ。** AI エージェントは本番に SSH しない。分からない所は、候補を出させて、読んでから自分で打つ。
@@ -204,7 +206,7 @@ uv sync --frozen --no-dev        # .venv ができる（Python 3.14 も uv が�
 秘密の値を**画面に出さずに**書く形（実機で確認）。DB のパスワードは §4 で `~/.tsunagudake-db-password` に保存しておく（`umask 077 && openssl rand -hex 24 > ~/.tsunagudake-db-password`）。
 ```bash
 cd /var/www/tsunagudake-app && umask 077 && cat > .env <<EOF
-APP_ENV=demo
+APP_ENV=production
 SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")
 DATABASE_URL=mysql+pymysql://tsunagudake:$(cat ~/.tsunagudake-db-password)@127.0.0.1:3306/tsunagudake?charset=utf8mb4
 BASE_URL=https://tsunagudake.example.jp
@@ -212,8 +214,6 @@ TRUSTED_HOSTS=tsunagudake.example.jp
 PROXY_FIX=1
 SESSION_COOKIE_SECURE=1
 EOF
-# デモの合言葉（12文字以上）。画面に出ない。入力を「英数」にしてから打つ
-read -rs -p "合言葉: " P && echo && printf 'DEMO_PASSWORD=%s\n' "$P" >> .env && echo "（${#P}文字）" && unset P
 umask 022                                              # 必ず戻す（注意12）
 awk -F= '{print $1, "（" length($2) "文字）"}' .env   # 値は出さずに、長さだけ見る
 ```
@@ -221,22 +221,20 @@ awk -F= '{print $1, "（" length($2) "文字）"}' .env   # 値は出さずに�
 ```bash
 cp .env.example .env
 python3 -c "import secrets; print(secrets.token_hex(32))"     # SECRET_KEY
-python3 -c "import secrets; print(secrets.token_hex(12))"     # DEMO_PASSWORD
 nano .env
 chmod 600 .env
 ```
-発表用（demo）で書くもの：
+実務用の設定です。メールと窓口は [実務導入手順](aix-launch.md) に従います。
 
 | 項目 | 値 |
 |---|---|
-| `APP_ENV` | `demo` |
+| `APP_ENV` | `production` |
 | `SECRET_KEY` | 上で作った値 |
 | `DATABASE_URL` | `mysql+pymysql://tsunagudake:パスワード@127.0.0.1:3306/tsunagudake?charset=utf8mb4` |
 | `BASE_URL` | `https://tsunagudake.example.jp` |
 | `TRUSTED_HOSTS` | `tsunagudake.example.jp` |
 | `PROXY_FIX` | `1` |
 | `SESSION_COOKIE_SECURE` | `1` |
-| `DEMO_PASSWORD` | 上で作った値 |
 
 - **`.env` は、人に見せない・Git に入れない・チャットや AI に貼らない。**
 - 値は英数字だけにする。空白・日本語・`#`・引用符を入れない（読み込む道具によって、扱いが変わるため）。`=` の前後に空白を入れない。
@@ -246,7 +244,7 @@ chmod 600 .env
 ```bash
 uv run --frozen --no-dev flask db upgrade     # 出力に MySQLImpl と出ること（SQLiteImpl なら DATABASE_URL が効いていない）
 uv run --frozen --no-dev flask sync-municipalities   # 市町村の一覧から、無い行だけを足す（何度動かしても同じ）
-uv run --frozen --no-dev flask seed-demo     # 発表用のデモ環境で架空のデータを入れる
+uv run --frozen --no-dev flask verify-live    # 運営アカウントとメール設定を準備した後に確認
 # 手で起動して確かめる
 uv run --frozen --no-dev --env-file .env gunicorn -c deploy/gunicorn.conf.py "app:create_app()"
 # 別のターミナルで
@@ -373,9 +371,7 @@ sudo certbot --nginx --cert-name tsunagudake.example.jp -d tsunagudake.example.j
 ## 11. 確かめる
 - [ ] `https://tsunagudake.example.jp/healthz` が `ok`
 - [ ] `http://…` で開くと、`https://…` に移る
-- [ ] 全画面の上に「発表用のデモです…」が出る
-- [ ] 「会計事務所として見る」「つなぎ手として見る」「自治体として見る」で入れる
-- [ ] 自分のスマホ（Wi-Fi を切って）で、台本（01 §11）を最後まで通せる
+- [ ] 旧入口は404。許可した担当者で申込・本人確認・招待・二段階認証を確認
 - [ ] `sudo reboot` の後、何もしなくても開ける
 - [ ] `curl -s -o /dev/null -w '%{http_code}\n' -H "Host: evil.example" http://127.0.0.1:8000/healthz` が 400（サーバーの中から）
 - [ ] `curl -s -o /dev/null -w '%{http_code}\n' https://tsunagudake.example.jp/.env` が 403
@@ -537,14 +533,8 @@ ls -l ~/.local/state/tsunagudake/ledger-anchors/
 - 控えのファイルは消さない・直さない。OS を入れ直すときは、このフォルダも控えてから移します（無いと、次の日に「前の控えのファイルがありません」と出ます）
 - 合わないと出たら、先にその日のバックアップと控えのファイルを別の場所へ退避してから調べます
 
-## 14. 発表の直前
-```bash
-cd /var/www/tsunagudake-app
-uv run --frozen --no-dev flask reset-demo --yes     # 架空のデータを入れ直す
-uv run --frozen --no-dev flask verify-ledger        # 台帳の鎖が合っていること
-```
-- 会場の回線が使えないときに備えて、手元の PC でも動く状態と、通しの録画を持っていく。
-- 発表の相手に伝える：「データはすべて架空です。本物の情報は入力しないでください」。
+## 14. 実務への切り替え
+[実務導入手順](aix-launch.md) に従い、発表用DBから分離し、利用者・メール・公開窓口・復旧と権限を確認します。
 
 ## 15. やめるとき
 - XServer アカウントで、契約の自動更新を止める（1か月契約なら、次の更新までに）。
@@ -554,11 +544,11 @@ uv run --frozen --no-dev flask verify-ledger        # 台帳の鎖が合って�
 ## 16. OS を入れ直すとき
 
 VPS パネルの「OS再インストール」で、契約はそのままに OS だけを入れ直せる。**サーバーの中のものは、すべて消える。**
-架空のデータは `flask seed-demo` で作り直せる。次のものは作り直せないので、入れ直す前に読む。
+実務データは復旧できる控えが必須です。次のものも退避します。
 
 | 消えるもの | 入れ直した後にすること |
 |---|---|
-| `.env`（`SECRET_KEY`・`DEMO_PASSWORD`・DB のパスワード） | §4・§6 で作り直す。デモ用のパスワードを人に伝えてあるなら、同じ値を入れ直す |
+| `.env` | 保管済みの秘密情報を安全に復旧。鍵を変える前に暗号化した既存データへの影響を確認 |
 | サーバーのホスト鍵 | 自分の PC で `ssh-keygen -R 203.0.113.10`。GitHub の `VPS_DEPLOY_KNOWN_HOSTS` を入れ直す（§12.1） |
 | `ubuntu` の `authorized_keys` | 自分の鍵（§2.2）と、Actions 専用の鍵（§12.1）を置き直す |
 | GitHub から読むための鍵 | §5 で作り直す。GitHub の古い Deploy key は消す |

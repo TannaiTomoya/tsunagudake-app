@@ -366,7 +366,7 @@ def test_t54_audit_ip_marks_expire_after_180_days(identity_app: Flask) -> None:
 @pytest.mark.parametrize(
     ("path", "words"),
     [
-        ("/privacy", ("この文面は案です", "顧問先の帳簿・名前・金額は預かりません")),
+        ("/privacy", ("この文面は案です", "取引先名・金額を預かりません")),
         ("/terms", ("この文面は案です", "税理士業務", "紹介料・仲介手数料は0円")),
     ],
 )

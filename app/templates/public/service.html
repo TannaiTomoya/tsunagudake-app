@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ service[0] }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">業務別の使い方</p><h1>{{ service[0] }}</h1><p>{{ service[1] }}</p></div>
+{% if config.APP_ENV != 'demo' %}<a class="action" href="{{ url_for('aix.start',kind={'accounting':'office','engineers':'engineer','business':'business'}[slug]) }}">利用を申し込む {{ icon('arrow-right') }}</a>{% endif %}</div>
+<div class="steps-aix">
+{% for heading,body in service[2] %}
+<section class="sheet"><p class="eyebrow">0{{ loop.index }}</p><h2>{{ heading }}</h2><p>{{ body }}</p></section>
+{% endfor %}</div>
+<h2>連携と安全</h2>
+<p>Chatwork・Slackの通知は、送付元で設定した連携ツールから送ります。月と件数、確認状態に限定し、原本・取引先名・金額は送りません。ご利用中の会計ソフトからの連携には、資料ごとに番号のあるCSVの出力が必要です。</p>
+<p><a href="{{ url_for('public.how',_anchor='fees') }}">費用と支払いのしくみ</a></p>
+<div class="quick-list">{% for key,value in services.items() if key != slug %}<a href="{{ url_for('public.service',slug=key) }}">{{ value[0] }}{{ icon('chevron-right') }}</a>{% endfor %}</div>
+{% endblock %}

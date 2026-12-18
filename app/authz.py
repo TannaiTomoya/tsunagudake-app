@@ -33,7 +33,7 @@ def require_office(
     user = cast(User, current_user)
     offices = select(Office).where(Office.id == office_id, Office.is_active.is_(True))
     if user.role == Role.ADMIN:
-        office = db.session.scalar(offices)
+        office = db.session.scalar(offices.where(Office.is_demo.is_(False)))
         if office is None:
             abort(404)
         if owner_only or write:

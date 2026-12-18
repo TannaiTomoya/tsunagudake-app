@@ -3,6 +3,7 @@ from datetime import timedelta
 
 import pytest
 from flask import Flask
+from rehearsal_data import DemoError, _town
 from sqlalchemy import func, select
 from test_identity import PASSWORD, _seed_identity, sign_in, token
 
@@ -25,7 +26,6 @@ from app.services.accounts import (
     accept_invitation,
     issue_invitation,
 )
-from app.services.demo import DemoError, _town
 from app.services.municipalities import load_source, prefectures, towns_in
 from app.services.trust import ProfileInput, TrustConflict, save_profile
 from tsunagu_rules.region import is_fictional
@@ -204,7 +204,7 @@ def test_t51_profile_chooses_prefecture_then_town(town_app: Flask) -> None:
     assert re.search(r'<option selected value="3">架空港町</option>', page)
 
 
-def test_t51_demo_account_chooses_fictional_towns_only(demo_town_app: Flask) -> None:
+def test_t51_demo_account_cannot_use_old_session(demo_town_app: Flask) -> None:
     client = demo_town_app.test_client()
     # デモのアカウントは /login から入れないので、セッションを直接作る。
     with demo_town_app.app_context():
@@ -215,17 +215,7 @@ def test_t51_demo_account_chooses_fictional_towns_only(demo_town_app: Flask) -> 
         identity = demo.get_id()
     with client.session_transaction() as session:
         session["_user_id"] = identity
-    page = client.get(PROFILE).get_data(as_text=True)
-    # 架空の広域は1つなので、1段目は出さない。
-    assert 'name="prefecture"' not in page
-    assert _options(page, "municipality") == ["選択してください", "みなみ市"]
-    csrf = token(client, PROFILE)
-    for query, town in (("", 1), ("?prefecture=00", 1), ("?prefecture=48", 3)):
-        response = client.post(PROFILE + query, data=_profile(csrf, town))
-        assert response.status_code == 422
-        assert _town_of(demo_town_app, "demo-talent@example.org") is None
-    assert client.post(PROFILE, data=_profile(csrf, 4)).status_code == 302
-    assert _town_of(demo_town_app, "demo-talent@example.org") == 4
+    assert client.get(PROFILE).status_code == 302
 
 
 @pytest.mark.parametrize(
