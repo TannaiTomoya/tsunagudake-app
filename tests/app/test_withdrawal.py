@@ -270,7 +270,8 @@ def test_t54_withdrawal_waits_for_open_work_and_keeps_shared_records(
     admin = app.test_client()
     assert sign_in(admin, "admin@example.org") == 302
     listing = admin.get("/admin/").get_data(as_text=True)
-    assert listing.count("退会済み") == 2
+    rows = listing.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+    assert rows.count("退会済み") == 2
     assert admin.get("/o/1/").status_code == 404
 
 

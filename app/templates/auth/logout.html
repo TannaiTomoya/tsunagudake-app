@@ -1,0 +1,4 @@
+<form class="sign-out" method="post" action="{{ url_for('auth.logout') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="secondary outline">ログアウトする</button>
+</form>

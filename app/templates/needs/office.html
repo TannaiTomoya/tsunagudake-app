@@ -1,39 +1,59 @@
 {% extends "auth/home.html" %}
+{% from "workspace.html" import filters, metric, shortcut %}
 {% set progress_step = 1 %}
 {% block content %}
-<h1>{{ heading }}</h1>
-<section class="match-intake">
-  <h2>会計業務をIT担当者に相談する</h2>
-  <p>使っているソフトと頼みたい作業から、通える人を探せます。</p>
-  <p><strong>利用ソフト　{{ software_name }}</strong> · <a href="{{ url_for('auth.office_profile', office_id=office.id, _anchor='software') }}">プロフィールで確認する</a></p>
-</section>
-<h2>困りごと</h2>
-{% if can_write %}<p><a href="{{ url_for('needs.new', office_id=office.id) }}" role="button">困りごとを書く</a></p>{% endif %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ '会計事務所' if can_write else '運営による閲覧' }}</p>
+    <h1>{{ heading }}</h1>
+    <p>利用ソフト　<strong>{{ software_name }}</strong>　<a href="{{ url_for('auth.office_profile', office_id=office.id, _anchor='software') }}">プロフィールで確認する</a></p>
+  </div>
+  {% if can_write %}<a href="{{ url_for('needs.new', office_id=office.id) }}" role="button">{{ icon('circle-plus') }}困りごとを書く</a>{% endif %}
+</div>
 {% if items %}
-<div class="overflow-auto" role="region" aria-label="困りごとの一覧" tabindex="0"><table class="office-needs">
-  <thead><tr><th scope="col">状態</th><th scope="col">困りごと（書き出し）</th><th scope="col">曜日</th><th scope="col">次にすること</th></tr></thead>
-  <tbody>{% for item, engagement_id, confirmed_hours in items %}
-    <tr>
-      <td><span class="state" data-status="{{ item.status }}">{{ statuses[item.status] }}</span></td>
-      <th scope="row"><a href="{{ url_for('needs.detail', office_id=office.id, need_id=item.id) }}">{{ item.body | truncate(65) }}</a></th>
-      <td>{{ weekday_options(item.weekdays_mask) | map(attribute=1) | join('・') }}</td>
-      <td>{% if item.status == "engaged" and engagement_id %}
-        <small class="next-step">段階5</small><a href="{{ url_for('matching.office_engagement', office_id=office.id, engagement_id=engagement_id, _anchor='statement') }}">明細を見る</a>
-        {% if confirmed_hours %}<small>今月の確認済みの時間あり</small>{% endif %}
-      {% elif item.status == "published" %}
-        <small class="next-step">段階2</small><a href="{{ url_for('matching.candidates', office_id=office.id, need_id=item.id) }}">候補を見る</a>
-      {% else %}
-        <small class="next-step">段階1</small><a href="{{ url_for('needs.detail', office_id=office.id, need_id=item.id) }}">開く</a>
-      {% endif %}</td>
-    </tr>
-  {% endfor %}</tbody>
-</table></div>
-{% else %}<p>{% if can_write %}まだ困りごとはありません。「困りごとを書く」から始めてください。{% else %}まだ困りごとはありません。{% endif %}</p>{% endif %}
-<p><a href="{{ url_for('collection.office_board', office_id=office.id) }}">資料回収ボード（そろった・まだ）</a></p>
-<p><a href="{{ url_for('auth.office_profile', office_id=office.id) }}">事務所のプロフィール（顧問先の数）</a></p>
-<p><a href="{{ url_for('auth.office_routes', office_id=office.id) }}">事務所までの移動時間</a></p>
-<form method="post" action="{{ url_for('auth.logout') }}">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <button type="submit" class="secondary outline">ログアウトする</button>
-</form>
+<div class="metrics">
+  {% for key, glyph, label in [('draft','file-text','下書き'), ('published','users','公開中'), ('engaged','handshake','伴走中')] %}
+  <div data-preset="{{ key }}">{{ metric(glyph, label, items|selectattr('0.status','equalto',key)|list|length, '件', '#needs') }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+<div class="desk">
+<section id="needs" class="sheet" data-list>
+  <h2>困りごと</h2>
+  {% if items %}
+  {{ filters('書き出しで検索', statuses) }}
+  <div class="overflow-auto" role="region" aria-label="困りごとの一覧" tabindex="0"><table class="records-table office-needs">
+    <thead><tr><th scope="col">状態</th><th scope="col">困りごと（書き出し）</th><th scope="col">曜日</th><th scope="col">次にすること</th></tr></thead>
+    <tbody>{% for item, engagement_id, confirmed_hours in items %}
+      <tr data-status="{{ item.status }}">
+        <td data-label="状態"><span class="state" data-status="{{ item.status }}">{{ statuses[item.status] }}</span></td>
+        <th scope="row" data-label="困りごと"><a data-search href="{{ url_for('needs.detail', office_id=office.id, need_id=item.id) }}">{{ item.body | truncate(65) }}</a></th>
+        <td data-label="曜日">{{ weekday_options(item.weekdays_mask) | map(attribute=1) | join('・') }}</td>
+        <td data-label="次にすること">{% if item.status == "engaged" and engagement_id %}
+          <small class="next-step">段階5</small><a href="{{ url_for('matching.office_engagement', office_id=office.id, engagement_id=engagement_id, _anchor='statement') }}">明細を見る</a>
+          {% if confirmed_hours %}<small>今月の確認済みの時間あり</small>{% endif %}
+        {% elif item.status == "published" %}
+          <small class="next-step">段階2</small><a href="{{ url_for('matching.candidates', office_id=office.id, need_id=item.id) }}">候補を見る</a>
+        {% else %}
+          <small class="next-step">段階1</small><a href="{{ url_for('needs.detail', office_id=office.id, need_id=item.id) }}">開く</a>
+        {% endif %}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="empty">{{ icon('clipboard-list') }}<h3>まだ困りごとはありません。</h3>
+    {% if can_write %}<p>「困りごとを書く」から始めてください。毎月の資料回収や入力など、手間のかかる作業をエンジニアに相談できます。</p>{% endif %}
+  </div>
+  {% endif %}
+</section>
+<section class="sheet">
+  <h2>事務所の業務</h2>
+  <div class="quick-list">
+    {{ shortcut(url_for('collection.office_board', office_id=office.id), 'folder-open', '資料回収ボード') }}
+    {{ shortcut(url_for('auth.office_profile', office_id=office.id), 'building-2', '事務所のプロフィール') }}
+    {{ shortcut(url_for('auth.office_routes', office_id=office.id), 'map-pin', '事務所までの移動時間') }}
+  </div>
+</section>
+</div>
+{% include "auth/logout.html" %}
 {% endblock %}

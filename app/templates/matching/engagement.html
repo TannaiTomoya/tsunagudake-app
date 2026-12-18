@@ -4,6 +4,12 @@
 {% block title %}伴走{% endblock %}
 {% block content %}
 <h1>伴走</h1>
+<nav class="jump" aria-label="伴走の項目">
+  <a href="#visits">{{ icon('calendar-days') }}訪問</a>
+  <a href="#ideas">{{ icon('clipboard-list') }}今月のメモ</a>
+  <a href="#statement">{{ icon('wallet') }}月の明細</a>
+  <a href="#terms">{{ icon('handshake') }}合意した条件</a>
+</nav>
 {% if activity.office_writer or activity.talent_writer %}
 <p><a href="{{ url_for('messages.office_thread', office_id=engagement.office_id, engagement_id=engagement.id) if activity.office_writer else url_for('messages.talent_thread', engagement_id=engagement.id) }}">メッセージ{% if unread_messages %}（未読 {{ unread_messages }}通）{% endif %}</a></p>
 {% endif %}
@@ -20,7 +26,7 @@
 {% include "matching/checks.html" %}
 <h2>境界線台帳</h2>
 {% include "matching/ledger.html" %}
-<h2>合意した条件</h2>
+<h2 id="terms">合意した条件</h2>
 {% if sent_estimate %}
 <details><summary>声かけ時の見積書を見る・印刷する</summary>
   {% with invitation=sent_estimate[0], recipient=sent_estimate[1], categories=estimate_categories %}{% include "matching/estimate.html" %}{% endwith %}

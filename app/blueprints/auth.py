@@ -87,7 +87,7 @@ class LoginForm(FlaskForm):  # type: ignore[misc]
     )
 
 
-def _destination(user: User) -> str:
+def _workspace(user: User) -> tuple[str, int | None]:
     if user.role == Role.OFFICE:
         office_id = db.session.scalar(
             db.select(OfficeMember.office_id)
@@ -95,9 +95,9 @@ def _destination(user: User) -> str:
             .where(OfficeMember.user_id == user.id, Office.is_active.is_(True))
         )
         if office_id is not None:
-            return url_for("auth.office_home", office_id=office_id)
+            return url_for("auth.office_home", office_id=office_id), office_id
     if user.role == Role.TSUNAGITE:
-        return url_for("auth.talent_home")
+        return url_for("auth.talent_home"), None
     if user.role == Role.MUNICIPALITY:
         code = db.session.scalar(
             db.select(Municipality.code)
@@ -107,10 +107,23 @@ def _destination(user: User) -> str:
             .limit(1)
         )
         if code is not None:
-            return url_for("auth.region_home", code=code)
+            return url_for("auth.region_home", code=code), None
     if user.role == Role.ADMIN:
-        return url_for("admin.index")
-    return url_for("auth.account")
+        return url_for("admin.index"), None
+    return url_for("auth.account"), None
+
+
+def _destination(user: User) -> str:
+    return _workspace(user)[0]
+
+
+@bp.app_context_processor
+def workspace_navigation() -> dict[str, object]:
+    if not session.get("_user_id") or not current_user.is_authenticated:
+        return {}
+    actor = cast(User, current_user)
+    home, office_id = _workspace(actor)
+    return {"nav_home": home, "nav_role": actor.role, "nav_office_id": office_id}
 
 
 def start_session(user: User) -> Response:
@@ -187,19 +200,13 @@ def logout() -> Response:
 @login_required  # type: ignore[untyped-decorator]
 def today_tasks() -> str:
     actor = cast(User, current_user)
-    return render_template(
-        "auth/today.html", tasks=tasks_for(actor), workspace_url=_destination(actor)
-    )
+    return render_template("auth/today.html", tasks=tasks_for(actor))
 
 
 @bp.get("/account")
 @login_required  # type: ignore[untyped-decorator]
 def account() -> str:
-    return render_template(
-        "auth/home.html",
-        heading="マイページ",
-        workspace_url=_destination(cast(User, current_user)),
-    )
+    return render_template("auth/home.html", heading="マイページ")
 
 
 @bp.get("/o/<int:office_id>/")

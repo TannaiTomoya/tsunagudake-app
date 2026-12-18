@@ -1,18 +1,25 @@
 {% extends "base.html" %}
 {% from "_prefecture.html" import prefecture_form %}
+{% block title %}アカウントを招待する{% endblock %}
 {% block content %}
 <p><a href="{{ url_for('admin.index') }}">運営に戻る</a></p>
 <h1>アカウントを招待する</h1>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-{{ prefecture_form(prefectures, prefecture, "担当する市町村の都道府県", "自治体担当を招待するときだけ、先に選んでください。選び直すと、下に入力した内容は消えます。") }}
-<form method="post" action="{{ url_for('admin.invite_account', prefecture=prefecture or none) }}">
-  {{ form.hidden_tag() }}
-  {{ form.email.label }} {{ form.email(required=true, maxlength=255) }}
-  {{ form.role.label }} {{ form.role() }}
-  <p>事務所を招待する場合は事務所と所属を、自治体担当を招待する場合は担当市町村を選んでください。</p>
-  {{ form.office.label }} {{ form.office() }}
-  {{ form.member_role.label }} {{ form.member_role() }}
-  {{ form.municipality.label }} {{ form.municipality() }}
-  <button type="submit">招待メールを用意する</button>
-</form>
+<div class="sheet invite-sheet">
+  <form id="invitation" method="post" action="{{ url_for('admin.invite_account', prefecture=prefecture or none) }}">
+    {{ form.hidden_tag() }}
+    {{ form.role.label }} {{ form.role() }}
+    <small>会計事務所・エンジニア（つなぎ手）・自治体担当から選んでください。</small>
+  </form>
+  <div data-for-role="office">
+    {{ form.office.label }} {{ form.office(form="invitation") }}
+    {{ form.member_role.label }} {{ form.member_role(form="invitation") }}
+  </div>
+  <div data-for-role="municipality">
+    {{ prefecture_form(prefectures, prefecture, "担当する市町村の都道府県", "自治体担当を招待するときだけ、先に選んでください。選び直すと、下に入力した内容は消えます。") }}
+    {{ form.municipality.label }} {{ form.municipality(form="invitation") }}
+  </div>
+  {{ form.email.label }} {{ form.email(form="invitation", required=true, maxlength=255) }}
+  <button type="submit" form="invitation">招待メールを用意する</button>
+</div>
 {% endblock %}

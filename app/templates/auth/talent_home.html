@@ -1,13 +1,37 @@
 {% extends "auth/home.html" %}
-{% set progress_step = 3 if invitations else 4 if engagements else 2 %}
+{% from "workspace.html" import metric %}
+{% block title %}エンジニアホーム{% endblock %}
+{% set live = engagements|rejectattr('0.status','equalto','ended')|list %}
+{% set progress_step = 3 if invitations else 4 if live else 2 %}
 {% block content %}
-<h1>{{ heading }}</h1>
-<div class="screen-columns work-first">
-<section class="decision-pane">
-<h2>今月の入金予定</h2>
-<p>確定明細のうち、入金確認前の合計は {{ "{:,}円".format(expected_income) }} です。</p>
-{% if invitations %}
-<h2>あなたへの声かけ</h2>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">エンジニア（つなぎ手）</p>
+    <h1>{{ recipient }} さんの仕事</h1>
+    <p>声かけの条件を確認し、伴走先ごとに訪問を記録できます。</p>
+  </div>
+  {% if live and not invitations %}
+    {% if live|length == 1 %}
+    <a class="action" href="{{ url_for('statements.visit_form', engagement_id=live[0][0].id) }}">{{ icon('circle-plus') }}訪問を記録する</a>
+    {% else %}
+    <a class="action" href="#partners">{{ icon('calendar-days') }}訪問先を選ぶ</a>
+    {% endif %}
+  {% else %}
+  <a class="action{% if invitations %} quiet{% endif %}" href="{{ url_for('talent.profile') }}">{{ icon('settings-2') }}プロフィールを編集する</a>
+  {% endif %}
+</div>
+<div class="metrics">
+  {{ metric('inbox', '未返信の声かけ', invitations|length, '件', '#offers') }}
+  {{ metric('calendar-days', '確認済みの訪問', confirmed_visits, '回', '#partners') }}
+  {{ metric('wallet', '今月の入金予定', "{:,}".format(expected_income), '円', '#income') }}
+</div>
+<div class="screen-columns work-first talent-desk">
+<section class="decision-pane sheet">
+<h2 id="offers">あなたへの声かけ</h2>
+{% if not invitations %}
+<p>まだ声かけはありません。</p>
+{% if not talent %}<p>まずプロフィールに、得意な業務と使える道具を登録してください。</p>{% endif %}
+{% endif %}
 {% for invitation, office_name, categories in invitations %}
 <article>
   <h3>{{ office_name }}</h3>
@@ -23,19 +47,29 @@
   </form>
 </article>
 {% endfor %}
-{% endif %}
-{% if engagements %}
-<h2>あなたの伴走</h2>
-<ul>{% for engagement, office_name in engagements %}
-  <li><a href="{{ url_for('matching.talent_engagement', engagement_id=engagement.id) }}">{{ office_name }}</a></li>
-{% endfor %}</ul>
-{% endif %}
-{% if not invitations and not engagements %}
-<p>まだ声かけはありません。</p>
-{% endif %}
+<h2 id="partners">あなたの伴走</h2>
+<div class="quick-list">
+{% for engagement, office_name in engagements %}
+  <div class="partner-row">
+  <a href="{{ url_for('matching.talent_engagement', engagement_id=engagement.id) }}">
+    {{ icon('building-2') }}<span>{{ office_name }}<small>
+      {% if engagement.status == "ended" %}終了・記録を見る
+      {% elif engagement.next_visit_on %}次回の訪問　{{ engagement.next_visit_on.month }}月{{ engagement.next_visit_on.day }}日({{ "月火水木金土日"[engagement.next_visit_on.weekday()] }})
+      {% else %}次回の訪問は未定です{% endif %}
+    </small></span>{{ icon('chevron-right') }}
+  </a>
+  {% if engagement.status != 'ended' and (invitations or live|length > 1) %}
+  <a class="visit-link" href="{{ url_for('statements.visit_form', engagement_id=engagement.id) }}">{{ icon('calendar-days') }}訪問を記録する</a>
+  {% endif %}
+  </div>
+{% else %}<p>伴走が始まると、ここから訪問の記録や明細を開けます。</p>{% endfor %}
+</div>
+<h2 id="income">今月の入金予定</h2>
+<p>確定明細のうち、入金確認前の合計は {{ "{:,}円".format(expected_income) }} です。</p>
 </section>
-<section class="reading-pane">
-<p><a href="{{ url_for('talent.profile') }}">プロフィールを編集する</a></p>
+<section class="reading-pane sheet">
+<h2 id="trust">{{ icon('shield-check') }} {{ heading }}</h2>
+{% if live and not invitations %}<p><a href="{{ url_for('talent.profile') }}">プロフィールを編集する</a></p>{% endif %}
 {% if talent %}<p><a href="{{ url_for('talent.pledge') }}">守秘の誓約に署名する</a></p>{% endif %}
 {% if talent %}
 <h2>直近の候補の点数</h2>
@@ -70,12 +104,7 @@
 {% else %}
 <p>プロフィールを登録すると、自分の信用台帳を確認できます。</p>
 {% endif %}
-<h2>確認済みの訪問</h2>
-<p>{{ confirmed_visits }}回</p>
 </section>
 </div>
-<form method="post" action="{{ url_for('auth.logout') }}">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <button type="submit" class="secondary outline">ログアウトする</button>
-</form>
+{% include "auth/logout.html" %}
 {% endblock %}
