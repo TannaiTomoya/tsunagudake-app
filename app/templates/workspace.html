@@ -22,3 +22,11 @@
 {% macro shortcut(href, name, label) %}
 <a href="{{ href }}">{{ icon(name) }}{{ label }}{{ icon('chevron-right') }}</a>
 {% endmacro %}
+
+{% macro work_steps(progress_step) %}
+<ol class="work-steps" aria-label="仕事の進行">
+  {% for label in ('困りごと', '候補', '合意', '訪問', '明細') %}
+  <li{% if loop.index == progress_step %} aria-current="step"{% endif %}><small>{{ loop.index }}</small>{{ label }}</li>
+  {% endfor %}
+</ol>
+{% endmacro %}

@@ -1,16 +1,38 @@
 {% extends "auth/home.html" %}
-{% from "workspace.html" import filters, metric, shortcut %}
-{% set progress_step = 1 %}
+{% from "workspace.html" import filters, metric, shortcut, work_steps %}
 {% block content %}
-<div class="page-head">
+<div class="home-intro">
   <div>
-    <p class="eyebrow">{{ ('企業の経理' if office.is_business else '会計事務所') if can_write else '運営による閲覧' }}</p>
+    <p class="eyebrow">{{ icon('building-2') }}{{ ('企業の経理' if office.is_business else '会計事務所') if can_write else '運営による閲覧' }}</p>
     <h1>{{ heading }}</h1>
-    <p>利用ソフト　<strong>{{ software_name }}</strong>　<a href="{{ url_for('auth.office_profile', office_id=office.id, _anchor='software') }}">プロフィールで確認する</a></p>
+    {% if not can_write %}
+    <p>閲覧専用です。組織の情報は変更できません。</p>
+    {% elif office.is_business %}
+    <p>今月、会計事務所に送った資料の合計件数を伝えます。</p>
+    {% else %}
+    <p>手間のかかる業務を書いて、相談できるエンジニアを探します。</p>
+    {% endif %}
   </div>
-  {% if can_write and office.is_business %}<a href="{{ url_for('aix.partners',office_id=office.id) }}" role="button">{{ icon('folder-open') }}事務所へ送付数を報告する</a>
-  {% elif can_write %}<a href="{{ url_for('needs.new', office_id=office.id) }}" role="button">{{ icon('circle-plus') }}困りごとを書く</a>{% endif %}
+  {% if not can_write %}
+  <a class="action quiet" href="{{ url_for('admin.index', _anchor='offices') }}">登録組織に戻る</a>
+  {% elif office.is_business %}
+  <a class="action" href="{{ url_for('aix.partners', office_id=office.id) }}">{{ icon('send') }}送付数を報告する</a>
+  {% else %}
+  <a class="action" href="{{ url_for('needs.new', office_id=office.id) }}">{{ icon('circle-plus') }}困りごとを書く</a>
+  {% endif %}
 </div>
+{% if can_write %}
+<div class="home-tasks" role="group" aria-label="日々の業務">
+  {% if office.is_business %}
+  {{ shortcut(url_for('needs.new', office_id=office.id), 'circle-plus', '経理の困りごとを書く') }}
+  {{ shortcut(url_for('collection.office_board', office_id=office.id), 'folder-open', '自社の資料回収ボード') }}
+  {% else %}
+  {{ shortcut(url_for('collection.office_board', office_id=office.id), 'folder-open', '資料の到着を確認する') }}
+  {{ shortcut(url_for('aix.partners', office_id=office.id), 'handshake', '顧問先との連携・送付数') }}
+  {% endif %}
+  {{ shortcut(url_for('aix.trials', office_id=office.id), 'list-checks', '2週間の改善記録') }}
+</div>
+{% endif %}
 {% if items %}
 <div class="metrics">
   {% for key, glyph, label in [('draft','file-text','下書き'), ('published','users','公開中'), ('engaged','handshake','伴走中')] %}
@@ -21,7 +43,7 @@
 <div class="desk">
 <section id="needs" class="sheet" data-list>
   <h2>困りごと</h2>
-  {% if can_write and office.is_business %}<a href="{{ url_for('needs.new',office_id=office.id) }}">経理の困りごとを書く</a>{% endif %}
+  {% if can_write and not office.is_business %}{{ work_steps(1) }}{% endif %}
   {% if items %}
   {{ filters('書き出しで検索', statuses) }}
   <div class="overflow-auto" role="region" aria-label="困りごとの一覧" tabindex="0"><table class="records-table office-needs">
@@ -32,32 +54,31 @@
         <th scope="row" data-label="困りごと"><a data-search href="{{ url_for('needs.detail', office_id=office.id, need_id=item.id) }}">{{ item.body | truncate(65) }}</a></th>
         <td data-label="曜日">{{ weekday_options(item.weekdays_mask) | map(attribute=1) | join('・') }}</td>
         <td data-label="次にすること">{% if item.status == "engaged" and engagement_id %}
-          <small class="next-step">段階5</small><a href="{{ url_for('matching.office_engagement', office_id=office.id, engagement_id=engagement_id, _anchor='statement') }}">明細を見る</a>
+          <a href="{{ url_for('matching.office_engagement', office_id=office.id, engagement_id=engagement_id, _anchor='statement') }}">明細を見る</a>
           {% if confirmed_hours %}<small>今月の確認済みの時間あり</small>{% endif %}
         {% elif item.status == "published" %}
-          <small class="next-step">段階2</small><a href="{{ url_for('matching.candidates', office_id=office.id, need_id=item.id) }}">候補を見る</a>
+          <a href="{{ url_for('matching.candidates', office_id=office.id, need_id=item.id) }}">候補を見る</a>
         {% else %}
-          <small class="next-step">段階1</small><a href="{{ url_for('needs.detail', office_id=office.id, need_id=item.id) }}">開く</a>
+          <a href="{{ url_for('needs.detail', office_id=office.id, need_id=item.id) }}">{{ '下書きを確認する' if item.status == 'draft' else '内容を見る' }}</a>
         {% endif %}</td>
       </tr>
     {% endfor %}</tbody>
   </table></div>
   {% else %}
   <div class="empty">{{ icon('clipboard-list') }}<h3>まだ困りごとはありません。</h3>
-    {% if can_write %}<p>「困りごとを書く」から始めてください。毎月の資料回収や入力など、手間のかかる作業をエンジニアに相談できます。</p>{% endif %}
+    {% if can_write %}<p>資料の回収や会計ソフトへの入力など、相談したい業務をここで管理できます。</p>{% endif %}
   </div>
   {% endif %}
 </section>
 <section class="sheet">
-  <h2>日々の業務</h2>
+  <h2>{{ '企業' if office.is_business else '事務所' }}の情報</h2>
+  <p>利用ソフト　<strong>{{ software_name }}</strong></p>
   <div class="quick-list">
-    {% if can_write %}
-    {{ shortcut(url_for('aix.partners',office_id=office.id),'folder-open','資料の受け渡し') }}
-    {{ shortcut(url_for('aix.trials',office_id=office.id),'list-checks','2週間の改善記録') }}
-    {% endif %}
+    {{ shortcut(url_for('auth.office_profile', office_id=office.id), 'building-2', 'プロフィールを確認する') }}
+    {{ shortcut(url_for('auth.office_routes', office_id=office.id), 'map-pin', '移動時間を確認する') }}
+    {% if not can_write %}
     {{ shortcut(url_for('collection.office_board', office_id=office.id), 'folder-open', '資料回収ボード') }}
-    {{ shortcut(url_for('auth.office_profile', office_id=office.id), 'building-2', '企業のプロフィール' if nav_business else '事務所のプロフィール') }}
-    {{ shortcut(url_for('auth.office_routes', office_id=office.id), 'map-pin', '企業までの移動時間' if nav_business else '事務所までの移動時間') }}
+    {% endif %}
   </div>
 </section>
 </div>

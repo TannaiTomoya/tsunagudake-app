@@ -86,13 +86,6 @@ body:has(.drawer[open]), body:has(.drawer[open]) .shell { overflow: hidden; }
 /* 公開ページ */
 .shell:has(.overview) { background: var(--surface); }
 .shell .overview { margin-top: 0; }
-.welcome {
-  display: grid;
-  grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
-  align-items: center;
-  gap: 4%;
-  padding: clamp(2.5rem, 4.1vw, 4rem) 0;
-}
 .eyebrow {
   color: var(--action);
   font-size: .9rem;
@@ -101,30 +94,9 @@ body:has(.drawer[open]), body:has(.drawer[open]) .shell { overflow: hidden; }
   margin: 0 0 1.1rem;
 }
 .eyebrow::before { content: ""; width: 1.9rem; border-top: 2px solid; }
-.hero-copy h1 {
-  font-size: clamp(2rem, 4.1vw, 3.6rem);
-  font-weight: 850;
-  letter-spacing: -.045em;
-  line-height: 1.32;
-  color: var(--action);
-  overflow-wrap: normal;
-  word-break: keep-all;
-  margin: 0 0 1.25rem;
-}
-.hero-copy h1::first-line { color: var(--text); }
-.intro { max-width: 31em; font-size: 1.04rem; color: var(--muted); line-height: 1.95; margin-bottom: 1.8rem; }
 .actions .action { gap: .8rem; padding: .83rem 1.6rem; font-size: 1rem; }
 .assurance { margin: 1rem 0 0; font-size: .88rem; color: var(--muted); }
 .assurance .icon { color: var(--action); }
-.cover { position: relative; margin-right: .85rem; }
-.cover img { display: block; width: 100%; height: auto; aspect-ratio: 1.45; object-fit: cover; }
-.cover::before {
-  content: "";
-  position: absolute;
-  inset: 12% -.85rem -.85rem 18%;
-  background: var(--tint);
-}
-.cover img { position: relative; }
 .hero-masu {
   position: absolute;
   left: -1rem;
@@ -272,10 +244,6 @@ body:has(.drawer[open]), body:has(.drawer[open]) .shell { overflow: hidden; }
   .menu-source .menu-panel { top: 66px; }
   .mast .wide { display: none; }
   .menu-button, .menu-source[open] > summary { flex-direction: column; gap: .1rem; padding: .1rem; font-size: .68rem; line-height: 1.2; }
-  .welcome { grid-template-columns: 100%; gap: 2rem; }
-  .hero-copy h1 { max-width: 10em; }
-  .cover img { aspect-ratio: 2; object-position: 50% 25%; }
-  .intro { font-size: 1rem; }
   .actions .action { padding-inline: 1rem; gap: .5rem; }
   .metrics a, .example .metrics > div { gap: .2rem .5rem; }
   .metrics .icon:first-child { width: 2.1rem; height: 2.1rem; padding: .35rem; }
@@ -294,15 +262,9 @@ body:has(.drawer[open]), body:has(.drawer[open]) .shell { overflow: hidden; }
   .wordmark .icon { width: 1.8rem; height: 1.8rem; }
   .shortcuts { font-size: .81rem; }
   .shortcuts a { gap: .3rem; }
-  .welcome { grid-template-columns: 100%; gap: 1.8rem; padding: 2rem 0; }
-  .hero-copy h1 { font-size: clamp(1.65rem, 9vw, 3rem); max-width: 10em; margin-bottom: 1rem; }
   .eyebrow { margin-bottom: .65rem; }
-  .intro { margin-bottom: 1.25rem; }
   .actions .action { flex: auto; padding-inline: .5rem; font-size: .94rem; }
   .assurance { font-size: .8rem; gap: .35rem; }
-  .cover { margin: 0 .5rem .5rem 0; }
-  .cover img { aspect-ratio: 1.65; object-position: top; }
-  .cover::before { right: -.5rem; bottom: -.5rem; }
   .hero-masu { bottom: .6rem; left: .6rem; font-size: .75rem; padding: .3rem .6rem; }
   .hero-masu .masu { width: 2.2rem; height: 2.2rem; }
   .example { padding: 1rem; }

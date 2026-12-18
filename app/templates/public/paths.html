@@ -1,0 +1,28 @@
+{% from "icons.html" import icon %}
+{% set paths = [
+  ('accounting', '会計事務所', 'building-2', '顧問先からの資料を確認する'),
+  ('business', '企業の経理担当', 'file-text', '請求書の二重入力を減らす'),
+  ('engineers', 'エンジニア', 'laptop', '経理の自動化を支援する')
+] %}
+{% macro role_nav(current='') %}
+<nav class="role-links{% if current %} switch-role{% endif %}" aria-label="立場別の使い方">
+  {% for slug,label,glyph,detail in paths %}
+  <a class="role-{{ slug }}" href="{{ url_for('public.service', slug=slug) }}"{% if current == slug %} aria-current="page"{% endif %}>
+    <span class="role-emblem">{{ icon(glyph) }}</span>
+    <span><strong>{{ label }}</strong>{% if not current %}<span class="purpose">{{ detail }}</span>{% endif %}</span>
+    {% if not current %}{{ icon('chevron-right') }}{% endif %}
+  </a>
+  {% endfor %}
+</nav>
+{% endmacro %}
+{% macro access(signed_in, nav_home) %}
+  {% if signed_in %}
+    <a class="action" href="{{ nav_home }}">担当のホームを開く{{ icon('arrow-right') }}</a>
+  {% elif config.APP_ENV == 'demo' %}
+    <a class="action" href="#roles">使い方を選ぶ{{ icon('arrow-right') }}</a>
+  {% elif config.PUBLIC_SIGNUP %}
+    <a class="action" href="{{ url_for('aix.start') }}">利用を申し込む{{ icon('arrow-right') }}</a>
+  {% else %}
+    <a class="action" href="{{ url_for('auth.login') }}">ログイン{{ icon('log-in') }}</a>
+  {% endif %}
+{% endmacro %}

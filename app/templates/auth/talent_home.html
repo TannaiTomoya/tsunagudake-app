@@ -1,36 +1,52 @@
 {% extends "auth/home.html" %}
-{% from "workspace.html" import metric %}
+{% from "workspace.html" import shortcut %}
 {% block title %}エンジニアホーム{% endblock %}
 {% set live = engagements|rejectattr('0.status','equalto','ended')|list %}
-{% set progress_step = 3 if invitations else 4 if live else 2 %}
 {% block content %}
-<div class="page-head">
+<div class="home-intro">
   <div>
-    <p class="eyebrow">エンジニア（つなぎ手）</p>
+    <p class="eyebrow">{{ icon('laptop') }}エンジニア（つなぎ手）</p>
     <h1>{{ recipient }} さんの仕事</h1>
-    <p>声かけの条件を確認し、伴走先ごとに訪問を記録できます。</p>
-  </div>
-  {% if live and not invitations %}
-    {% if live|length == 1 %}
-    <a class="action" href="{{ url_for('statements.visit_form', engagement_id=live[0][0].id) }}">{{ icon('circle-plus') }}訪問を記録する</a>
+    {% if invitations %}
+    <p>未返信の声かけが<strong>{{ invitations|length }}件</strong>あります。曜日と料金の条件をご確認ください。</p>
+    {% elif live %}
+    <p>現在、<strong>{{ live|length }}件</strong>の伴走が進行中です。訪問先ごとに作業を記録できます。</p>
+    {% elif talent %}
+    <p>候補に出るために必要な翻訳課題や研修の状況を確認できます。</p>
     {% else %}
-    <a class="action" href="#partners">{{ icon('calendar-days') }}訪問先を選ぶ</a>
+    <p>まずは得意な業務と使える道具を登録してください。</p>
     {% endif %}
+  </div>
+  {% if invitations %}
+  <a class="action" href="#offers">{{ icon('inbox') }}声かけを確認する</a>
+  {% elif live|length == 1 %}
+  <a class="action" href="{{ url_for('statements.visit_form', engagement_id=live[0][0].id) }}">{{ icon('circle-plus') }}訪問を記録する</a>
+  {% elif live %}
+  <a class="action" href="#partners">{{ icon('calendar-days') }}訪問先を選ぶ</a>
+  {% elif talent %}
+  <a class="action" href="#trust">{{ icon('badge-check') }}掲載条件を確認する</a>
   {% else %}
-  <a class="action{% if invitations %} quiet{% endif %}" href="{{ url_for('talent.profile') }}">{{ icon('settings-2') }}プロフィールを編集する</a>
+  <a class="action" href="{{ url_for('talent.profile') }}">{{ icon('settings-2') }}プロフィールを登録する</a>
   {% endif %}
 </div>
-<div class="metrics">
-  {{ metric('inbox', '未返信の声かけ', invitations|length, '件', '#offers') }}
-  {{ metric('calendar-days', '確認済みの訪問', confirmed_visits, '回', '#partners') }}
-  {{ metric('wallet', '今月の入金予定', "{:,}".format(expected_income), '円', '#income') }}
+<div class="home-tasks" role="group" aria-label="仕事と登録情報">
+  {% if invitations or live|length == 1 %}
+  {{ shortcut('#partners', 'calendar-days', '伴走先と訪問の記録') }}
+  {% else %}
+  {{ shortcut('#offers', 'inbox', '未返信の声かけ　' ~ invitations|length ~ '件') }}
+  {% endif %}
+  {{ shortcut('#income', 'wallet', '今月の入金予定　' ~ "{:,}".format(expected_income) ~ '円') }}
+  {% if talent %}
+  {{ shortcut(url_for('talent.profile'), 'settings-2', 'プロフィールを編集する') }}
+  {% else %}
+  {{ shortcut('#trust', 'shield-check', '信用台帳') }}
+  {% endif %}
 </div>
 <div class="screen-columns work-first talent-desk">
 <section class="decision-pane sheet">
 <h2 id="offers">あなたへの声かけ</h2>
 {% if not invitations %}
 <p>まだ声かけはありません。</p>
-{% if not talent %}<p>まずプロフィールに、得意な業務と使える道具を登録してください。</p>{% endif %}
 {% endif %}
 {% for invitation, office_name, categories in invitations %}
 <article>
@@ -42,12 +58,13 @@
   <ul class="boundary-list">{% for item in boundaries %}<li>{{ item }}</li>{% endfor %}</ul>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit" data-masu-success{% if not loop.first %} class="secondary outline"{% endif %} formaction="{{ url_for('matching.answer_invitation', candidate_id=invitation.id, answer='accept') }}">受ける</button>
+    <button type="submit" data-masu-success class="secondary outline" formaction="{{ url_for('matching.answer_invitation', candidate_id=invitation.id, answer='accept') }}">受ける</button>
     <button type="submit" class="secondary outline" formaction="{{ url_for('matching.answer_invitation', candidate_id=invitation.id, answer='decline') }}">断る</button>
   </form>
 </article>
 {% endfor %}
 <h2 id="partners">あなたの伴走</h2>
+<p>確認済みの訪問　<strong>{{ confirmed_visits }}回</strong></p>
 <div class="quick-list">
 {% for engagement, office_name in engagements %}
   <div class="partner-row">
@@ -69,7 +86,6 @@
 </section>
 <section class="reading-pane sheet">
 <h2 id="trust">{{ icon('shield-check') }} {{ heading }}</h2>
-{% if live and not invitations %}<p><a href="{{ url_for('talent.profile') }}">プロフィールを編集する</a></p>{% endif %}
 {% if talent %}<p><a href="{{ url_for('talent.pledge') }}">守秘の誓約に署名する</a></p>{% endif %}
 {% if talent %}
 <h2>直近の候補の点数</h2>

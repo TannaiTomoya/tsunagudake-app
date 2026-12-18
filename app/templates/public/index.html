@@ -1,48 +1,64 @@
 {% extends "base.html" %}
+{% from "public/paths.html" import role_nav, access %}
 {% block title %}{{ home_title }}{% endblock %}
 {% block layout %}overview{% endblock %}
 {% block content %}
 <div class="welcome">
   <section class="decision-pane hero-copy" aria-labelledby="hero-title">
-    <p class="eyebrow">会計事務所・企業の経理担当の方へ</p>
-    <h1 id="hero-title">資料回収に、<wbr>付き合う人をつなぐ</h1>
-    <p class="intro">週1回通う会計とITがわかる人が、Google ドライブや Chatwork などを事務所に合わせて整え、回るまで付き合います。</p>
+    <p class="eyebrow">会計事務所と企業のための業務改善</p>
+    <h1 id="hero-title">経理の手間を、<br><span>エンジニアと減らす。</span></h1>
+    <p class="intro">今の会計ソフトを使いながら、資料集めや二重入力を見直せます。地域のエンジニアが週に一度、現場でお手伝いします。</p>
     <div class="actions">
-      {% if signed_in %}<a class="action" href="{{ nav_home }}">担当のホームを開く{{ icon('arrow-right') }}</a>
-      {% elif config.APP_ENV != 'demo' and config.PUBLIC_SIGNUP %}<a class="action" href="{{ url_for('aix.start') }}">利用を申し込む{{ icon('arrow-right') }}</a>
-      {% elif config.APP_ENV != 'demo' %}<a class="action" href="{{ url_for('auth.login') }}">ログイン{{ icon('arrow-right') }}</a>{% endif %}
-      <a class="action quiet" href="{{ url_for('public.how') }}">{{ icon('book-open') }}しくみを見る</a>
+      {{ access(signed_in, nav_home) }}
+      <a class="action quiet" href="{{ url_for('public.how', _anchor='fees') }}">{{ icon('calculator') }}料金を試算する</a>
     </div>
-    {% if config.APP_ENV != 'demo' and not config.PUBLIC_SIGNUP and not signed_in %}<p>現在は招待制です。招待メールを受け取った方は、メールのリンクから登録してください。</p>{% endif %}
-    <p class="assurance">{{ icon('shield-check') }}エンジニアへの報酬は、減らなければ0円。合意は台帳に残ります。</p>
+    {% if config.APP_ENV != 'demo' and not config.PUBLIC_SIGNUP and not signed_in %}
+    <p class="assurance">現在は招待制です。初めての方は招待メールから登録してください。</p>
+    {% endif %}
+    <p class="assurance">{{ icon('shield-check') }}減らなければ0円。合意は台帳に残ります。</p>
   </section>
-  <div class="reading-pane cover">
-    <img src="{{ url_for('static', filename='office-support.webp') }}" width="1536" height="1024" alt="事務所の職員とエンジニアが一緒にパソコンで資料を確認する様子">
-    <a class="hero-masu" href="#masu-guide-trigger" aria-label="案内役のマス。この画面の説明を聞く">{% include "guide/masu.svg" %}<span>使い方をご案内します</span></a>
+  <div class="reading-pane hero-art">
+    <img src="{{ url_for('static', filename='working-together.svg') }}" width="660" height="432" alt="" fetchpriority="high">
   </div>
 </div>
-<section class="paths" aria-label="立場別の使い方">
-  {% for slug,label,glyph,detail in [('accounting','会計事務所','building-2','未着の資料を確認する'),('business','企業の経理担当','file-text','二重入力を減らす'),('engineers','エンジニア','laptop','改善を伴走する')] %}
-    <a href="{{ url_for('public.service',slug=slug) }}">{{ icon(glyph) }}<span><small>{{ label }}</small><strong>{{ detail }}</strong></span>{{ icon('chevron-right') }}</a>
-  {% endfor %}
+<section id="roles" class="role-zone" aria-labelledby="role-title" tabindex="-1">
+  <h2 id="role-title">立場別の使い方</h2>
+  {{ role_nav() }}
 </section>
-<section class="section-head"><h2>経理の仕事を、2週間で見直す</h2></section>
-<p>会計事務所と顧問先企業が別々のアカウントで送付数と到着数を照合します。経理担当と周囲の人の作業時間を比べ、減った時間を顧問先の相談に使えるか確かめます。</p>
-<section aria-labelledby="flow-title">
-  <div class="section-head"><h2 id="flow-title">業務の流れ</h2></div>
-  <p>事務所は困りごとを書き、候補から選び、減った時間を確かめるだけ。</p>
-  <ol class="flow">
-    {% for label, anchor in [('困りごとを書く','translation'),('候補を選んで合意する','matching'),('月の明細を確定する','fees')] %}
-    <li><a href="{{ url_for('public.how', _anchor=anchor) }}"><span class="step-num" aria-hidden="true">{{ loop.index }}</span><span class="step-body"><strong>{{ label }}</strong></span></a></li>
-    {% endfor %}
-  </ol>
+{% if config.APP_ENV == 'demo' %}
+<section class="availability" id="availability" tabindex="-1">
+  {{ icon('clock-3') }}
+  <p><strong>ご利用開始について</strong>現在はログインと新規のお申し込みを停止しています。各立場の使い方と料金の試算はご覧いただけます。</p>
 </section>
-{% include "public/money_flow.html" %}
+{% endif %}
+<section class="walkthrough" aria-labelledby="flow-title">
+  <div class="scene">
+    <img src="{{ url_for('static', filename='office-support.webp') }}" width="1536" height="1024" loading="lazy" alt="職員とエンジニアが一緒にパソコンで資料を確認する様子">
+    <a class="hero-masu" href="#masu-guide-trigger" aria-label="案内役のマス。この画面の説明を聞く">{% include "guide/masu.svg" %}<span>マスに使い方を聞く</span></a>
+  </div>
+  <div>
+    <p class="eyebrow">初めての方へ</p>
+    <h2 id="flow-title">経理の仕事を、2週間で見直す</h2>
+    <p>まずは資料回収など、仕事を一つに絞ります。減った時間を顧問先の相談に使えるか、事務所と企業で確かめます。</p>
+    <ol class="journey">
+      {% for label, anchor, note in [
+        ('困りごとを書く','translation','手間がかかる作業と、今の会計ソフトを伝えます。'),
+        ('エンジニアを選ぶ','matching','得意分野や通える曜日を比べ、頼む範囲を決めます。'),
+        ('効果を確かめる','trial','資料回収なら、送付数と到着数を照らし合わせ、確認にかかった時間を比べます。')] %}
+      <li><a href="{{ url_for('public.how', _anchor=anchor) }}"><span class="ordinal">{{ loop.index }}</span><span><strong>{{ label }}</strong>{{ note }}</span>{{ icon('chevron-right') }}</a></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+<section class="pricing-summary" aria-labelledby="pricing-title">
+  <div class="section-head"><h2 id="pricing-title">減った時間に応じた料金</h2><a href="{{ url_for('public.how',_anchor='fees') }}">料金を試算する{{ icon('arrow-right') }}</a></div>
+  {% include "public/money_flow.html" %}
+</section>
 {% if profile %}
 <section class="sheet">
   <h2>{{ profile.name }}</h2>
   <p>{{ profile.prefecture }}{{ profile.city }}{{ profile.street }}　電話 {{ profile.telephone }}</p>
-  <a rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query={{ (profile.name ~ ' ' ~ profile.prefecture ~ profile.city ~ profile.street)|urlencode }}">Google マップで所在地を見る</a>
+  <a rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query={{ (profile.name ~ ' ' ~ profile.prefecture ~ ' ' ~ profile.city ~ ' ' ~ profile.street)|urlencode }}">Google マップで所在地を見る</a>
 </section>
 {% endif %}
 {% endblock %}

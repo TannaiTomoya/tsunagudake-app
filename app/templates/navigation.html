@@ -37,7 +37,10 @@
         {% endif %}
         <nav aria-label="利用ガイド">
           <strong>利用ガイド</strong>
-          {{ link(url_for('public.index'), 'house', 'ホーム') }}
+          {{ link(url_for('public.index'), 'house', 'サービス紹介' if signed_in else 'ホーム') }}
+          {{ link(url_for('public.service', slug='accounting'), 'building-2', '会計事務所の使い方') }}
+          {{ link(url_for('public.service', slug='business'), 'file-text', '企業の経理担当の使い方') }}
+          {{ link(url_for('public.service', slug='engineers'), 'laptop', 'エンジニアの使い方') }}
           {{ link(url_for('public.how'), 'book-open', 'しくみ') }}
           {{ link(url_for('public.how', _anchor='translation'), 'file-text', '困りごとの翻訳') }}
           {{ link(url_for('public.how', _anchor='matching'), 'users', '候補の選び方') }}
@@ -46,7 +49,7 @@
         </nav>
       </div>
     </details>
-    <a class="wordmark" href="{{ url_for('public.index') }}" aria-label="{{ brand }}">{{ icon('link-2') }}<span><small>会計事務所に、人をつなぐ</small>{{ brand }}</span></a>
+    <a class="wordmark" href="{{ nav_home if signed_in else url_for('public.index') }}" aria-label="{{ brand ~ ' 担当のホーム' if signed_in else brand }}">{{ icon('link-2') }}<span><small>会計事務所に、人をつなぐ</small>{{ brand }}</span></a>
     <nav class="shortcuts" aria-label="メインメニュー">
       {% if signed_in %}
       {{ link(nav_home, 'house', role_name ~ 'ホーム') }}
@@ -54,17 +57,30 @@
       {{ link(url_for('auth.today_tasks'), 'list-checks', '今日やること', 'wide') }}
       {{ link(url_for('messages.inbox'), 'messages-square', 'メッセージ', 'wide') }}
       {% elif nav_role == 'admin' %}
-      {{ link(url_for('admin.ledger'), 'shield-check', '境界線台帳', 'wide') }}
+      {{ link(url_for('aix.operations'), 'inbox', '申込と収支', 'wide') }}
       {{ link(url_for('admin.mail'), 'mail', 'メールの記録', 'wide') }}
       {% endif %}
       {{ link(url_for('auth.account'), 'user-round', 'マイページ', 'wide') }}
       {% else %}
-      <a class="wide" href="{{ url_for('public.how') }}">しくみ</a>
+      <a class="wide" href="{{ url_for('public.index', _anchor='roles') }}">立場別の使い方</a>
+      <a class="wide" href="{{ url_for('public.how') }}"{% if request.endpoint == 'public.how' %} aria-current="page"{% endif %}>サービスのしくみ</a>
       <a class="wide" href="{{ url_for('public.how', _anchor='fees') }}">料金</a>
       {% if config.APP_ENV != 'demo' %}
-      {{ link(url_for('auth.login'), 'log-in', 'ログイン') }}
-      {% else %}<span>実務環境の準備中</span>{% endif %}
+      {{ link(url_for('auth.login'), 'log-in', 'ログイン', 'login-link') }}
+      {% else %}<a class="access-state" href="{{ url_for('public.index', _anchor='availability') }}">{{ icon('clock-3') }}実務環境の準備中</a>{% endif %}
       {% endif %}
     </nav>
   </div>
+  {% if signed_in and (messaging or nav_role == 'admin') %}
+  <nav class="mobile-tools" aria-label="よく使う仕事">
+    {% if messaging %}
+      {{ link(url_for('auth.today_tasks'), 'list-checks', '今日の仕事') }}
+      {{ link(url_for('messages.inbox'), 'messages-square', 'メッセージ') }}
+    {% else %}
+      {{ link(url_for('aix.operations'), 'inbox', '申込と収支') }}
+      {{ link(url_for('admin.mail'), 'mail', 'メール') }}
+    {% endif %}
+    {{ link(url_for('auth.account'), 'user-round', 'マイページ') }}
+  </nav>
+  {% endif %}
 </header>

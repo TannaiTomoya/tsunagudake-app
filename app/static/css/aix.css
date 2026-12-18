@@ -1,12 +1,4 @@
-.paths, .steps-aix, .measurement { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
-.paths { background: var(--rail); padding: 1.25rem; }
-.paths a { display: flex; align-items: center; gap: .85rem; padding: 1.2rem; background: var(--surface); text-decoration: none; }
-.paths a:hover { box-shadow: inset 0 -3px var(--action); }
-.paths span { flex: 1; }
-.paths small, .paths strong { display: block; }
-.paths small { color: var(--muted); }
-.paths strong { margin-top: .25rem; font-size: 1.08rem; }
-.paths .icon:first-child { height: 1.8rem; width: 1.8rem; }
+.steps-aix, .measurement { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
 .aix-panels .sheet { position: static; }
 .aix-panels small { display: block; margin-block: .4rem .75rem; }
 .aix-panels article { background: var(--raised); }
@@ -14,9 +6,7 @@
 .aix-panels .token-once, .token-once { overflow-wrap: anywhere; white-space: normal; }
 .measurement { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 1rem; }
 @media(max-width:1023px) {
-  .paths,.steps-aix { grid-template-columns: 1fr; }
-  .paths { padding: .85rem; gap: .65rem; }
-  .paths a { padding: .8rem; }
+  .steps-aix { grid-template-columns: 1fr; }
 }
 @media(max-width:560px) {
   .aix-panels article,.aix-panels details { padding: .7rem; }
