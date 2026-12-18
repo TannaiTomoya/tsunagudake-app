@@ -242,3 +242,31 @@ def test_ask_requires_csrf_token_and_post(monkeypatch: pytest.MonkeyPatch) -> No
     client = app.test_client()
     assert client.post("/guide/ask", data={"faq": "zero"}).status_code == 400
     assert client.get("/guide/ask").status_code == 405
+
+
+@pytest.mark.parametrize(
+    ("path", "screen"),
+    [
+        ("/", "public.index"),
+        ("/how", "public.how"),
+        ("/services/accounting", "public.service"),
+        ("/services/business", "public.service"),
+        ("/services/engineers", "public.service"),
+    ],
+)
+def test_t70_read_only_public_faq(app: Flask, path: str, screen: str) -> None:
+    client = app.test_client()
+    assert 'action="/guide/ask"' in client.get(path).text
+    csrf = _token(client, path)
+    app.config["APP_ENV"] = "demo"
+    page = client.get(path)
+    assert page.status_code == 200
+    assert "よくある質問" in page.text
+    assert 'action="/guide/ask"' not in page.text
+    assert page.text.count('<details class="guide-faq">') == 3
+    for item in suggestions(screen):
+        assert item.question in page.text and item.answer in page.text
+    assert (
+        client.post("/guide/ask", data={"csrf_token": csrf, "faq": "what"}).status_code
+        == 404
+    )

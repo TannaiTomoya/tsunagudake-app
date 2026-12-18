@@ -28,9 +28,20 @@
       </div>
       {% if messaging %}<p><a href="{{ url_for('auth.today_tasks') }}">今日やること</a></p>{% endif %}
       <details class="guide-ask">
-        <summary>質問する</summary>
         {% set ask_screen = guide_endpoint | default(request.endpoint) %}
+        {% if config.APP_ENV == 'demo' %}
+        <summary>よくある質問</summary>
+        <p>現在は実務環境の準備中です。利用の申し込みとログインは停止しています。</p>
+        {% for faq in guide_questions(ask_screen) %}
+        <details class="guide-faq">
+          <summary>{{ faq.question }}</summary>
+          <p>{{ faq.answer }}</p>
+        </details>
+        {% endfor %}
+        {% else %}
+        <summary>質問する</summary>
         {% include "guide/ask_form.html" %}
+        {% endif %}
       </details>
     </div>
   </details>
